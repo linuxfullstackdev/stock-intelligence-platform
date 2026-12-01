@@ -4,9 +4,11 @@ A modular research and decision-support platform for Indian equities and mutual 
 
 ## Start here
 - [Master Blueprint](MASTER_BLUEPRINT.md) — product scope, module requirements, architecture principles, phased delivery, AI operating model and task prompts.
-- [AI Agent Instructions](AGENTS.md) — rules for Gemini, Claude, ChatGPT, Antigravity and other coding agents.
+- [Contribution Guide](CONTRIBUTING.md) — human and AI-agent workflow, branch/commit/PR conventions, labels, review rules and Definition of Done.
+- [AI Agent Instructions](AGENTS.md) — non-negotiable engineering and financial-integrity rules for coding agents.
+- [Jira and GitHub Workflow](docs/planning/JIRA_WORKFLOW.md) — Jira (`SIP`) and GitHub lifecycle, linkage conventions and source-of-truth rules.
 - [Project Checkpoint](docs/planning/CHECKPOINT.md) — current phase, task status, blockers and evidence.
-- [Task Tracker](docs/planning/TASK_TRACKER.csv) — importable task register.
+- [Task Tracker](docs/planning/TASK_TRACKER.csv) — 48-task register mapped to Jira keys (`SIP-14`–`SIP-61`).
 - [Delivery Roadmap](docs/planning/ROADMAP.md) — phase outcomes and exit gates.
 - [Open Decisions](docs/requirements/OPEN_DECISIONS.md) — decisions requiring product-owner approval.
 
@@ -24,4 +26,4 @@ Company detail, fundamental research, technical analysis and mutual-fund analysi
 Planning/discovery only. No application implementation has been approved or completed. Data providers, exchange coverage and final technology stack remain open decisions. See the checkpoint before starting work.
 
 ## Working agreement
-The repository is the source of truth. Preserve requirements labelled Agreed. Do not treat Proposed or Open Decision items as settled. Every implementation task must have acceptance criteria, tests and evidence before it is marked Done.
+Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`); GitHub is the source of truth for code, branches, commits, pull requests, and CI; and this repository holds canonical product, architecture, and governance documentation. Preserve requirements labelled **Agreed**, and do not treat **Proposed** or **Open Decision** items as settled. Every task must satisfy acceptance criteria, automated tests, and independent/product-owner review before it is marked `Done`.

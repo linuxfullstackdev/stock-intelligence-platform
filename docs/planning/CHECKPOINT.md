@@ -1,57 +1,60 @@
 # Project Checkpoint — Stock Intelligence Platform
 
-**Last updated:** 1 December 2026  
+**Last updated:** 2 December 2026  
 **Repository:** https://github.com/linuxfullstackdev/stock-intelligence-platform  
+**Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
+**Contribution guide:** [CONTRIBUTING.md](../../CONTRIBUTING.md)  
+**Jira & GitHub workflow:** [JIRA_WORKFLOW.md](JIRA_WORKFLOW.md)  
 **Task register:** [TASK_TRACKER.csv](TASK_TRACKER.csv)
 
 ## Current project snapshot
 
-- **Overall state:** Discovery / planning; application implementation has not started.
+- **Overall state:** Discovery / planning and repository governance; **application implementation has not started**.
 - **Current phase:** Phase 0 — Product discovery and repository governance.
-- **Task inventory:** 48 tracked tasks across 11 delivery phases.
-- **Completed implementation tasks:** 0. A task is Done only after acceptance criteria and evidence are reviewed.
-- **In progress:** A1 (requirements baseline) and A3 (repository standards); baseline documents are now published and await product-owner review/approval.
-- **Repository documentation:** Initial documentation baseline committed to main. See commit history.
-- **Data provider / exchange coverage / final stack:** Not approved; keep dependent tasks blocked until decisions are documented.
+- **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
+- **Completed implementation tasks:** 0. No application code tasks have started or completed. A task is `Done` only after acceptance criteria, tests, review, and product-owner acceptance are recorded in Jira.
+- **In progress (Jira `In Progress`):** `A3` (`SIP-16`, repository governance standards — predecessor to `A1`) and `A1` (`SIP-14`, requirements baseline — depends on `A3`, baseline published and awaiting owner review). `A2` (`SIP-15`) remains `To Do` pending `A1`.
+- **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
+- **Data provider / exchange coverage / final stack:** Open decisions remain unresolved; keep dependent implementation tasks `To Do` (or comment `Blocked:` in Jira if active work is blocked).
 
 ## Delivery phase status
 
 | Phase | Name | Status | Planned exit evidence |
 |---:|---|---|---|
 | 0 | Product discovery and repository governance | In Progress | Approved MVP scope, requirements matrix, initial ADRs, repo workflow and test strategy |
-| 1 | Platform foundation and instrument master | Pending | Reproducible dev setup, CI checks and validated instrument master |
-| 2 | Market data and fundamentals | Pending | Approved data source, ingestion, quality report and formula validation |
-| 3 | Stock Screener MVP | Pending | Working screener API/UI, explainable filters, saved screens and known-answer tests |
-| 4 | Technical analysis and research views | Pending | Validated indicators, charts and company research views |
-| 5 | Mutual Fund Screener | Pending | Scheme master, NAV history, return analytics and comparison |
-| 6 | Portfolio | Pending | Reconciled transaction ledger, holdings and cash-flow-aware returns |
-| 7 | Trading Lab | Pending | Reproducible backtests with leakage and cost controls |
-| 8 | AI Research | Pending | Evidence-grounded AI research with evaluation and privacy checks |
-| 9 | Academy and Trade Journal | Pending | LMS/search/progress and private trade journaling |
-| 10 | Hardening and release | Pending | Security, performance, backup/restore and release sign-off |
+| 1 | Platform foundation and instrument master | To Do | Reproducible dev setup, CI checks and validated instrument master |
+| 2 | Market data and fundamentals | To Do | Approved data source, ingestion, quality report and formula validation |
+| 3 | Stock Screener MVP | To Do | Working screener API/UI, explainable filters, saved screens and known-answer tests |
+| 4 | Technical analysis and research views | To Do | Validated indicators, charts and company research views |
+| 5 | Mutual Fund Screener | To Do | Scheme master, NAV history, return analytics and comparison |
+| 6 | Portfolio | To Do | Reconciled transaction ledger, holdings and cash-flow-aware returns |
+| 7 | Trading Lab | To Do | Reproducible backtests with leakage and cost controls |
+| 8 | AI Research | To Do | Evidence-grounded AI research with evaluation and privacy checks |
+| 9 | Academy and Trade Journal | To Do | LMS/search/progress and private trade journaling |
+| 10 | Hardening and release | To Do | Security, performance, backup/restore and release sign-off |
 
 ## Task status register
 
-| ID | Task | Phase | Priority | Status | Gate / dependency |
-|---|---|---:|---|---|---|
-| A1 | Product requirements baseline | 0 | P0 | In Progress | A3; owner review required |
-| A2 | Architecture decision records | 0 | P0 | Pending | A1 |
-| A3 | Repository standards and contribution guide | 0 | P0 | In Progress | A1; finalize repo workflow |
-| B1–B4 | Platform foundation | 1 | P0/P1 | Pending | A1–A3 |
-| C1–C5 | Instrument and market-data platform | 2 | P0/P1 | Pending | Provider/licensing decisions |
-| D1–D3 | Fundamentals and formulas | 2 | P0/P1 | Pending | Data and metric definitions |
-| E1–E5 | Stock Screener | 3 | P0–P2 | Pending | Instrument, data and formula layers |
-| F1–F4 | Company detail and technical analysis | 4 | P1/P2 | Pending | Market data and indicator definitions |
-| G1–G3 | Mutual Fund Screener | 5 | P1/P2 | Pending | Fund data provider |
-| H1–H3 | Portfolio | 6 | P1/P2 | Pending | Auth, instrument and portfolio scope |
-| I1–I4 | Trading Lab | 7 | P2 | Pending | Point-in-time data and indicators |
-| J1–J4 | AI Research | 8 | P1/P2 | Pending | Source licences, provider and privacy decisions |
-| K1–K4 | Academy (LMS) | 9 | P2 | Pending | Content rights and search ADR |
-| L1–L2 | Trade Journal | 9 | P2 | Pending | Auth and privacy |
-| M1–M4 | Hardening and release | 10 | P0/P1 | Pending | Foundation and feature implementation |
+| ID | Jira | Task | Phase | Priority | Status | Gate / dependency |
+|---|---|---|---:|---|---|---|
+| A3 | SIP-16 | Repository standards and contribution guide | 0 | P0 | In Progress | None (predecessor to A1) |
+| A1 | SIP-14 | Product requirements baseline | 0 | P0 | In Progress | A3 (`SIP-16`); owner review required |
+| A2 | SIP-15 | Architecture decision records | 0 | P0 | To Do | A1 (`SIP-14`) |
+| B1–B4 | SIP-17–SIP-20 | Platform foundation | 1 | P0/P1 | To Do | A1–A3 |
+| C1–C5 | SIP-21–SIP-25 | Instrument and market-data platform | 2 | P0/P1 | To Do | Provider/licensing decisions |
+| D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions |
+| E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
+| F1–F4 | SIP-34–SIP-37 | Company detail and technical analysis | 4 | P1/P2 | To Do | Market data and indicator definitions |
+| G1–G3 | SIP-38–SIP-40 | Mutual Fund Screener | 5 | P1/P2 | To Do | Fund data provider |
+| H1–H3 | SIP-41–SIP-43 | Portfolio | 6 | P1/P2 | To Do | Auth, instrument and portfolio scope |
+| I1–I4 | SIP-44–SIP-47 | Trading Lab | 7 | P2 | To Do | Point-in-time data and indicators |
+| J1–J4 | SIP-48–SIP-51 | AI Research | 8 | P1/P2 | To Do | Source licences, provider and privacy decisions |
+| K1–K4 | SIP-52–SIP-55 | Academy (LMS) | 9 | P2 | To Do | Content rights and search ADR |
+| L1–L2 | SIP-56–SIP-57 | Trade Journal | 9 | P2 | To Do | Auth and privacy |
+| M1–M4 | SIP-58–SIP-61 | Hardening and release | 10 | P0/P1 | To Do | Foundation and feature implementation |
 
-The CSV is the row-level source of truth for all 48 task IDs, owners, dependencies and acceptance evidence.
+[TASK_TRACKER.csv](TASK_TRACKER.csv) mirrors all 48 Jira tasks (`SIP-14`–`SIP-61`), owners, dependencies, and acceptance evidence. Jira remains the live source of truth for task status (`To Do`, `In Progress`, `Done`).
 
 ## Open decisions that gate implementation
 
@@ -66,23 +69,25 @@ The CSV is the row-level source of truth for all 48 task IDs, owners, dependenci
 9. AI providers, subscription vs API, data-sharing consent and budget.
 10. Hosting budget, tenancy model, Academy content licensing and applicable legal/compliance review.
 
-## GitHub Issues
+## Issue tracking policy
 
-A dedicated GitHub Issue has been created for every task ID in TASK_TRACKER.csv. The CSV includes each issue URL. Issue #20 is a duplicate of canonical task E4 issue #19 and is closed as duplicate.
+Jira (`SIP`) is the canonical task-management system. Do not create new tasks or maintain a second task board in GitHub Issues. Historical GitHub Issues (`#1`–`#49`, with `#20` closed as duplicate of `#19` / `E4`) remain linked in [TASK_TRACKER.csv](TASK_TRACKER.csv) and Jira descriptions for traceability only.
 
 ## Checkpoint update procedure
 
-At session start: read AGENTS.md, MASTER_BLUEPRINT.md, this file, TASK_TRACKER.csv, relevant ADRs and the task issue. Select one task and verify dependencies.
+At session start: read [AGENTS.md](../../AGENTS.md), [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [JIRA_WORKFLOW.md](JIRA_WORKFLOW.md), this file, [TASK_TRACKER.csv](TASK_TRACKER.csv), relevant ADRs, and the Jira task (`SIP-XX`). Select one task and verify dependencies.
 
-At session end: update task status and evidence in both this file and the CSV. Keep tasks In Progress if acceptance is incomplete; use Blocked with a reason if a decision/dependency prevents progress. Mark Done only after tests, acceptance criteria and owner review are evidenced. Add a dated change-log entry.
+At session end: keep Jira and repository status terminology aligned (`To Do`, `In Progress`, `Done`). If work is blocked, leave Jira in its current status and add a `Blocked:` comment in Jira (do not invent a separate `Blocked` status). Follow the team or solo-owner review workflow in [CONTRIBUTING.md](../../CONTRIBUTING.md), keeping GitHub formal approval, independent technical review, and product-owner acceptance distinct. Agents must never merge PRs, submit an approval review, approve their own work, or mark Jira `Done`; leave acceptance for the product owner. Add a dated change-log entry.
 
 ## Copy-ready prompt for any coding agent
 
-> You are working on Stock Intelligence Platform. Read AGENTS.md, MASTER_BLUEPRINT.md, CHECKPOINT.md, TASK_TRACKER.csv and relevant ADRs. Confirm the task ID, acceptance criteria, dependencies and status. Work only on that task. Do not silently change agreed requirements or settle open decisions. Do not invent market/financial data. Add tests and documentation. At the end, report changed files, commands/tests actually run and results, acceptance criteria met/not met, risks and evidence links. Update the checkpoint and CSV. Do not mark Done; leave that for product-owner review.
+> You are working on Stock Intelligence Platform (`SIP-XX`: `https://linuxfullstackdev.atlassian.net/browse/SIP-XX`). Read `AGENTS.md`, `MASTER_BLUEPRINT.md`, `CONTRIBUTING.md`, `docs/planning/CHECKPOINT.md`, `docs/planning/JIRA_WORKFLOW.md`, `docs/planning/TASK_TRACKER.csv`, and relevant ADRs. Confirm the Jira key, acceptance criteria, dependencies, and status. Work only on that task on a `SIP-XX` branch with `SIP-XX` commit messages. Do not silently change agreed requirements or settle open decisions. Do not invent market/financial data or test results. Add tests and documentation, run checks, and open a `[SIP-XX]` PR using `.github/pull_request_template.md`. Report branch, commit SHA, PR URL, changed files, commands/tests actually run and results, acceptance criteria met/not met, risks, and evidence. Update `CHECKPOINT.md` and `TASK_TRACKER.csv` as `In Progress`, and leave Jira in `In Progress` (or add a `Blocked:` comment if blocked); do not merge the PR, submit an approval review, approve your own work, or mark Jira `Done`.
 
 ## Change log
 
 | Date | Update |
 |---|---|
 | 2026-12-01 | Initial checkpoint committed to GitHub. |
-| 2026-12-01 | Published README, AGENTS.md, master blueprint, roadmap, open decisions, requirements matrix and 45-task CSV. Documentation baseline is ready for owner review; no application implementation tasks are complete. |
+| 2026-12-01 | Published README, AGENTS.md, master blueprint, roadmap, open decisions, requirements matrix, and task register (expanded to 48 tracked tasks with GitHub issue links). Documentation baseline awaiting owner review; no application implementation tasks started. |
+| 2026-12-01 | `SIP-16` (A3): Added `CONTRIBUTING.md`, reconciled `AGENTS.md`, `README.md`, `JIRA_WORKFLOW.md`, `CHECKPOINT.md`, `.github/pull_request_template.md`, and `TASK_TRACKER.csv` with Jira (`To Do`/`In Progress`/`Done` and `Jira Key` mapping), and resolved the A1/A3 dependency cycle to `A3 → A1 → A2`. |
+| 2026-12-02 | `SIP-16` (A3): Corrected PR review policy across `CONTRIBUTING.md`, `.github/pull_request_template.md`, `JIRA_WORKFLOW.md`, `AGENTS.md`, and `CHECKPOINT.md` to document Path A (team workflow) and Path B (solo-owner workflow) and distinguish GitHub formal approval, independent technical review, and product-owner acceptance. |
