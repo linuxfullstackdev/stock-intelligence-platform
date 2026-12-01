@@ -1,36 +1,57 @@
 ## Jira issue
 
-<!-- Required: add the Jira issue key and URL, e.g. SIP-14 -->
-SIP-
+<!-- Required: replace SIP-XX with the Jira issue key and full URL. -->
+SIP-XX — https://linuxfullstackdev.atlassian.net/browse/SIP-XX
 
-## Summary
+## Summary of changes
 
-<!-- What changed and why? -->
+<!-- Describe what changed and why. Confirm this PR addresses one scoped Jira task (or explain why it spans multiple tasks) and contains no unrelated changes. -->
 
-## Scope
+## Files or components changed
 
-- [ ] This PR addresses one Jira task or explains why it spans multiple tasks.
-- [ ] No unrelated changes are included.
+<!-- List modified/added/removed files or modules. -->
+- 
 
-## Validation
+## Testing performed and results
 
-- [ ] Tests added or updated.
-- [ ] Relevant tests run (include exact commands/results below).
-- [ ] Documentation updated where needed.
-- [ ] No secrets, credentials, or private user data included.
-- [ ] Data provenance, timestamps, licensing and financial correctness preserved where applicable.
+<!-- Include exact commands run after the final edit and their observed results. Do not claim checks that were not run. -->
+- [ ] Normal, boundary, invalid-input, and failure tests added or updated (where applicable).
+- [ ] Relevant automated tests and checks executed and observed passing (`N/A` only for pure documentation changes if no checks apply).
 
-## Acceptance evidence
+Commands and results:
+```text
+<command> -> <observed result>
+```
 
-<!-- Link test output, screenshots, benchmark results or other evidence. Do not claim checks that were not run. -->
+## Domain-specific validation (mark N/A if not applicable)
 
-## Risks / follow-ups
+### Security and authentication test coverage
+- [ ] Authorization, user isolation, input validation, parameterized queries, and secret/PII hygiene verified (or `N/A`).
 
-<!-- Known limitations, open decisions, migration or rollout notes. -->
+### UI state coverage
+- [ ] Loading, empty, stale, partial, and error states covered and accessible (or `N/A`).
 
-## Checklist
+### Financial calculation review
+- [ ] Formulas, units, periods, decimal-safe arithmetic, rounding, null/zero handling, corporate actions, and data provenance/timestamps verified (or `N/A`).
 
-- [ ] Branch name includes Jira key (e.g. feature/SIP-14-short-description).
-- [ ] PR title starts with Jira key (e.g. [SIP-14] ...).
-- [ ] Commit messages include Jira key.
-- [ ] Jira task remains In Progress until product-owner acceptance.
+### Independent security / financial review
+- [ ] Second-model or independent specialist review completed for high-risk financial or security changes (or `N/A`).
+
+## Risks, limitations, and follow-up work
+
+<!-- Document known limitations, unresolved open decisions, migration/rollout notes, or follow-up Jira tasks. -->
+
+## Definition of Done checklist
+
+- [ ] Branch name includes the Jira key (e.g., `feature/SIP-XX-short-description` or `docs/SIP-XX-short-description`).
+- [ ] PR title starts with `[SIP-XX]` (e.g., `[SIP-XX] Short summary`).
+- [ ] Every commit message includes the Jira key (`SIP-XX`).
+- [ ] No secrets, credentials, unlicensed data, or private user/portfolio data included.
+- [ ] Scope adheres to `MASTER_BLUEPRINT.md` (Section 10 DoD), `AGENTS.md`, `CONTRIBUTING.md`, and `docs/planning/JIRA_WORKFLOW.md`.
+- [ ] `docs/planning/CHECKPOINT.md` and `docs/planning/TASK_TRACKER.csv` updated where task status or evidence changed (never marked `Done` by an agent).
+
+## Review and approval expectations
+
+- Agents must **not** approve their own work, merge pull requests, or mark Jira tasks `Done`.
+- Required CI/test checks and code review must pass before merge.
+- Product-owner approval is required before merge where the project workflow requires it, and only the product owner transitions Jira status from `In Progress` to `Done` after acceptance.
