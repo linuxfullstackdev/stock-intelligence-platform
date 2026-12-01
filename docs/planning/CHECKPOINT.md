@@ -9,7 +9,7 @@
 
 - **Overall state:** Discovery / planning; application implementation has not started.
 - **Current phase:** Phase 0 — Product discovery and repository governance.
-- **Task inventory:** 45 tracked tasks across 11 delivery phases.
+- **Task inventory:** 48 tracked tasks across 11 delivery phases.
 - **Completed implementation tasks:** 0. A task is Done only after acceptance criteria and evidence are reviewed.
 - **In progress:** A1 (requirements baseline) and A3 (repository standards); baseline documents are now published and await product-owner review/approval.
 - **Repository documentation:** Initial documentation baseline committed to main. See commit history.
@@ -51,7 +51,7 @@
 | L1–L2 | Trade Journal | 9 | P2 | Pending | Auth and privacy |
 | M1–M4 | Hardening and release | 10 | P0/P1 | Pending | Foundation and feature implementation |
 
-The CSV is the row-level source of truth for all 45 task IDs, owners, dependencies and acceptance evidence.
+The CSV is the row-level source of truth for all 48 task IDs, owners, dependencies and acceptance evidence.
 
 ## Open decisions that gate implementation
 
@@ -65,6 +65,10 @@ The CSV is the row-level source of truth for all 45 task IDs, owners, dependenci
 8. Portfolio import scope and future broker integration.
 9. AI providers, subscription vs API, data-sharing consent and budget.
 10. Hosting budget, tenancy model, Academy content licensing and applicable legal/compliance review.
+
+## GitHub Issues
+
+A dedicated GitHub Issue has been created for every task ID in TASK_TRACKER.csv. The CSV includes each issue URL. Issue #20 is a duplicate of canonical task E4 issue #19 and is closed as duplicate.
 
 ## Checkpoint update procedure
 
