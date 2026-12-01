@@ -1,0 +1,49 @@
+Task ID,Task,Phase,Phase Name,Epic,Priority,Status,Dependencies / Gate,Owner,Acceptance Criteria / Evidence
+A1,Product requirements baseline,0,Product discovery and repository governance,A,P0,In Progress,A3,Product owner + AI agent,Requirement matrix reviewed and approved
+A2,Architecture decision records,0,Product discovery and repository governance,A,P0,Pending,A1,Product owner + AI agent,ADRs approved by owner
+A3,Repository standards and contribution guide,0,Product discovery and repository governance,A,P0,In Progress,A1,Product owner + AI agent,Contribution workflow and templates verified
+B1,Architecture and domain module skeleton,1,Platform foundation and instrument master,B,P0,Pending,"A1,A2,A3",AI agent,Domain boundaries and tests reviewed
+B2,Local development environment,1,Platform foundation and instrument master,B,P0,Pending,"A2,B1",AI agent,Reproducible setup and health checks verified
+B3,"CI, linting and test framework",1,Platform foundation and instrument master,B,P0,Pending,"A3,B1",AI agent,CI lint type and test jobs pass
+B4,"Authentication, authorization and profile",1,Platform foundation and instrument master,B,P1,Pending,"B1,B2,B3",AI agent,Auth and permission tests pass
+C1,Instrument/security master,2,Market data and fundamentals,C,P0,Pending,"A1,A2",AI agent,Stable instrument IDs and reconciliation evidence
+C2,Provider adapter and source registry,2,Market data and fundamentals,C,P0,Pending,"A2,provider decision",AI agent,Approved source adapter and licence metadata
+C3,Market-data ingestion pipeline,2,Market data and fundamentals,C,P0,Pending,"C1,C2",AI agent,Idempotent ingestion and provenance tests
+C4,Corporate actions and adjusted prices,2,Market data and fundamentals,C,P1,Pending,"C1,C2,C3",AI agent,Corporate-action known-answer tests
+C5,Data quality and freshness monitoring,2,Market data and fundamentals,C,P0,Pending,"C2,C3",AI agent,Freshness gaps duplicates and outlier report
+D1,Financial statement model and ingestion,2,Market data and fundamentals,D,P0,Pending,"C1,C2",AI agent,Statement lineage and period tests
+D2,Formula and metric registry,2,Market data and fundamentals,D,P0,Pending,"D1,metric definitions",AI agent,Versioned formulas and known-answer tests
+D3,Fundamental metrics and valuation history,2,Market data and fundamentals,D,P1,Pending,"D1,D2,C3",AI agent,Reproducible metrics with missing-data rules
+E1,Filter schema and safe query compiler,3,Stock Screener MVP,E,P0,Pending,"A1,A2,B1,D2,C1",AI agent,Unsafe filters rejected and DSL tests pass
+E2,Screener API and execution engine,3,Stock Screener MVP,E,P0,Pending,"E1,C3,D3",AI agent,Bounded explainable execution and reproducible results
+E3,Screener UI and results table,3,Stock Screener MVP,E,P0,Pending,"E2,B1",AI agent,Filter/results UX and all states tested
+E4,Saved screens and templates,3,Stock Screener MVP,E,P1,Pending,"E2,E3,B4",AI agent,Private saved screens and authorization verified
+E5,Watchlists and screen alerts (later),3,Stock Screener MVP,E,P2,Pending,"E4,B4",AI agent,Alert logic deduplicated and consent-aware
+F1,Company detail API and UI,4,Technical analysis and company research,F,P1,Pending,"C1,C3,D3,B1",AI agent,Sourced company detail and freshness shown
+F2,Indicator calculation library,4,Technical analysis and company research,F,P1,Pending,"C3,indicator definitions",AI agent,Indicators match independent fixtures
+F3,Technical chart UI,4,Technical analysis and company research,F,P1,Pending,"F1,F2",AI agent,Accessible charts with adjustment/freshness labels
+F4,Signal and rule builder,4,Technical analysis and company research,F,P2,Pending,"F2,F3,E1",AI agent,Rules tested and signals distinct from indicators
+G1,Mutual fund scheme master and NAV pipeline,5,Mutual Fund Screener,G,P1,Pending,"A2,provider decision",AI agent,Scheme plan option identity and NAV lineage
+G2,Mutual fund filters and return analytics,5,Mutual Fund Screener,G,P1,Pending,"G1,D2",AI agent,Returns and risk metrics tested
+G3,Mutual fund comparison UI,5,Mutual Fund Screener,G,P2,Pending,G2,AI agent,Like-for-like comparison and caveats
+H1,Portfolio accounts and transaction ledger,6,Portfolio,H,P1,Pending,"B4,C1,portfolio scope",AI agent,Auditable ledger reconciles cash and positions
+H2,Holdings P&L and return analytics,6,Portfolio,H,P1,Pending,"H1,C3,D2",AI agent,P&L and XIRR fixtures pass
+H3,Portfolio dashboard and privacy controls,6,Portfolio,H,P2,Pending,"H1,H2,B4",AI agent,Isolation export and deletion verified
+I1,Strategy schema and versioning,7,Trading Lab,I,P2,Pending,"A2,C3,F2",AI agent,Versioned strategies and assumptions
+I2,Backtest engine,7,Trading Lab,I,P2,Pending,"I1,C3,C4,F2",AI agent,No look-ahead and realistic cost tests
+I3,Backtest metrics and reports,7,Trading Lab,I,P2,Pending,I2,AI agent,Metrics match independent fixtures
+I4,Robustness and walk-forward analysis,7,Trading Lab,I,P2,Pending,"I2,I3",AI agent,Out-of-sample and overfit analysis verified
+J1,Evidence/source registry and retrieval,8,AI Research,J,P2,Pending,"A2,source licence decisions",AI agent,Source provenance and permission metadata
+J2,AI provider abstraction and prompt registry,8,AI Research,J,P1,Pending,"A2,AI provider/privacy decisions",AI agent,Provider abstraction and privacy controls tested
+J3,Research report workflow,8,AI Research,J,P2,Pending,"J1,J2,D3,F1",AI agent,Cited report separates facts calculations and inference
+J4,AI evaluation and safety tests,8,AI Research,J,P1,Pending,"J2,J3",AI agent,Hallucination citation injection and privacy tests
+K1,LMS content model and authoring workflow,9,Academy and Trade Journal,K,P2,Pending,"A2,B1,content licensing",AI agent,Content hierarchy and author workflow
+K2,Enrollment progress and quizzes,9,Academy and Trade Journal,K,P2,Pending,"K1,B4",AI agent,Progress and quiz tests pass
+K3,Bookmarks notes and Elasticsearch search,9,Academy and Trade Journal,K,P2,Pending,"K1,K2,search ADR",AI agent,Search indexing and fallback verified
+K4,Academy learner experience,9,Academy and Trade Journal,K,P2,Pending,"K1,K2,K3",AI agent,Accessible learner workflow
+L1,Journal entry and attachment model,9,Academy and Trade Journal,L,P2,Pending,"B4,C1",AI agent,Private journal model and permissions
+L2,Journal analytics and review,9,Academy and Trade Journal,L,P2,Pending,"L1,H2",AI agent,Journal analytics match fixtures
+M1,Observability and background-job operations,10,Hardening and release,M,P1,Pending,"B1,B2,C3",AI agent,Job failures and system health observable
+M2,Performance and scalability testing,10,Hardening and release,M,P1,Pending,"B3,E2,F1,H2",AI agent,Measured performance report and load tests
+M3,Security accessibility and privacy review,10,Hardening and release,M,P0,Pending,"B4,J2,K3,L1",AI agent,High severity findings resolved or accepted
+M4,Backup restore and release readiness,10,Hardening and release,M,P0,Pending,"B2,B3,M1,M3",AI agent,Restore drill and rollback evidence
