@@ -4,6 +4,7 @@
 **Repository:** https://github.com/linuxfullstackdev/stock-intelligence-platform  
 **Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
+**Requirements matrix:** [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md)  
 **Contribution guide:** [CONTRIBUTING.md](../../CONTRIBUTING.md)  
 **Jira & GitHub workflow:** [JIRA_WORKFLOW.md](JIRA_WORKFLOW.md)  
 **Task register:** [TASK_TRACKER.csv](TASK_TRACKER.csv)
@@ -14,7 +15,7 @@
 - **Current phase:** Phase 0 — Product discovery and repository governance.
 - **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
 - **Completed implementation tasks:** 0. No application code tasks have started or completed. A task is `Done` only after acceptance criteria, tests, review, and product-owner acceptance are recorded in Jira.
-- **In progress (Jira `In Progress`):** `A3` (`SIP-16`, repository governance standards — predecessor to `A1`) and `A1` (`SIP-14`, requirements baseline — depends on `A3`, baseline published and awaiting owner review). `A2` (`SIP-15`) remains `To Do` pending `A1`.
+- **In progress (Jira `In Progress`):** `A3` (`SIP-16`, repository governance standards — PR #51 merged to `main` at `33b5497`, awaiting product-owner transition to `Done` in Jira) and `A1` (`SIP-14`, requirements baseline — depends on `A3`; comprehensive matrix drafted at [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md) with 106 traceable requirements, awaiting product-owner review and approval). `A2` (`SIP-15`) remains `To Do` pending `A1`.
 - **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
 - **Data provider / exchange coverage / final stack:** Open decisions remain unresolved; keep dependent implementation tasks `To Do` (or comment `Blocked:` in Jira if active work is blocked).
 
@@ -91,3 +92,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-01 | Published README, AGENTS.md, master blueprint, roadmap, open decisions, requirements matrix, and task register (expanded to 48 tracked tasks with GitHub issue links). Documentation baseline awaiting owner review; no application implementation tasks started. |
 | 2026-12-01 | `SIP-16` (A3): Added `CONTRIBUTING.md`, reconciled `AGENTS.md`, `README.md`, `JIRA_WORKFLOW.md`, `CHECKPOINT.md`, `.github/pull_request_template.md`, and `TASK_TRACKER.csv` with Jira (`To Do`/`In Progress`/`Done` and `Jira Key` mapping), and resolved the A1/A3 dependency cycle to `A3 → A1 → A2`. |
 | 2026-12-02 | `SIP-16` (A3): Corrected PR review policy across `CONTRIBUTING.md`, `.github/pull_request_template.md`, `JIRA_WORKFLOW.md`, `AGENTS.md`, and `CHECKPOINT.md` to document Path A (team workflow) and Path B (solo-owner workflow) and distinguish GitHub formal approval, independent technical review, and product-owner acceptance. |
+| 2026-12-02 | `SIP-14` (A1): Created comprehensive traceable `docs/planning/REQUIREMENTS_MATRIX.md` (106 requirements across 20 areas: 48 Agreed, 37 Proposed, 21 Open Decision, plus conflicts/gaps/unmeasurable criteria); A3 PR #51 merged (`33b5497`); A1 remains `In Progress` pending product-owner review. |
