@@ -1,6 +1,6 @@
 # Project Checkpoint — Stock Intelligence Platform
 
-**Last updated:** 1 December 2026  
+**Last updated:** 2 December 2026  
 **Repository:** https://github.com/linuxfullstackdev/stock-intelligence-platform  
 **Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
@@ -77,11 +77,11 @@ Jira (`SIP`) is the canonical task-management system. Do not create new tasks or
 
 At session start: read [AGENTS.md](../../AGENTS.md), [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [JIRA_WORKFLOW.md](JIRA_WORKFLOW.md), this file, [TASK_TRACKER.csv](TASK_TRACKER.csv), relevant ADRs, and the Jira task (`SIP-XX`). Select one task and verify dependencies.
 
-At session end: keep Jira and repository status terminology aligned (`To Do`, `In Progress`, `Done`). If work is blocked, leave Jira in its current status and add a `Blocked:` comment in Jira (do not invent a separate `Blocked` status). Agents must never merge PRs, approve their own work, or mark Jira `Done`; leave that for product-owner acceptance. Add a dated change-log entry.
+At session end: keep Jira and repository status terminology aligned (`To Do`, `In Progress`, `Done`). If work is blocked, leave Jira in its current status and add a `Blocked:` comment in Jira (do not invent a separate `Blocked` status). Follow the team or solo-owner review workflow in [CONTRIBUTING.md](../../CONTRIBUTING.md), keeping GitHub formal approval, independent technical review, and product-owner acceptance distinct. Agents must never merge PRs, submit an approval review, approve their own work, or mark Jira `Done`; leave acceptance for the product owner. Add a dated change-log entry.
 
 ## Copy-ready prompt for any coding agent
 
-> You are working on Stock Intelligence Platform (`SIP-XX`: `https://linuxfullstackdev.atlassian.net/browse/SIP-XX`). Read `AGENTS.md`, `MASTER_BLUEPRINT.md`, `CONTRIBUTING.md`, `docs/planning/CHECKPOINT.md`, `docs/planning/JIRA_WORKFLOW.md`, `docs/planning/TASK_TRACKER.csv`, and relevant ADRs. Confirm the Jira key, acceptance criteria, dependencies, and status. Work only on that task on a `SIP-XX` branch with `SIP-XX` commit messages. Do not silently change agreed requirements or settle open decisions. Do not invent market/financial data or test results. Add tests and documentation, run checks, and open a `[SIP-XX]` PR using `.github/pull_request_template.md`. Report branch, commit SHA, PR URL, changed files, commands/tests actually run and results, acceptance criteria met/not met, risks, and evidence. Update `CHECKPOINT.md` and `TASK_TRACKER.csv` as `In Progress`, and leave Jira in `In Progress` (or add a `Blocked:` comment if blocked); do not merge the PR, approve your own work, or mark Jira `Done`.
+> You are working on Stock Intelligence Platform (`SIP-XX`: `https://linuxfullstackdev.atlassian.net/browse/SIP-XX`). Read `AGENTS.md`, `MASTER_BLUEPRINT.md`, `CONTRIBUTING.md`, `docs/planning/CHECKPOINT.md`, `docs/planning/JIRA_WORKFLOW.md`, `docs/planning/TASK_TRACKER.csv`, and relevant ADRs. Confirm the Jira key, acceptance criteria, dependencies, and status. Work only on that task on a `SIP-XX` branch with `SIP-XX` commit messages. Do not silently change agreed requirements or settle open decisions. Do not invent market/financial data or test results. Add tests and documentation, run checks, and open a `[SIP-XX]` PR using `.github/pull_request_template.md`. Report branch, commit SHA, PR URL, changed files, commands/tests actually run and results, acceptance criteria met/not met, risks, and evidence. Update `CHECKPOINT.md` and `TASK_TRACKER.csv` as `In Progress`, and leave Jira in `In Progress` (or add a `Blocked:` comment if blocked); do not merge the PR, submit an approval review, approve your own work, or mark Jira `Done`.
 
 ## Change log
 
@@ -90,3 +90,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-01 | Initial checkpoint committed to GitHub. |
 | 2026-12-01 | Published README, AGENTS.md, master blueprint, roadmap, open decisions, requirements matrix, and task register (expanded to 48 tracked tasks with GitHub issue links). Documentation baseline awaiting owner review; no application implementation tasks started. |
 | 2026-12-01 | `SIP-16` (A3): Added `CONTRIBUTING.md`, reconciled `AGENTS.md`, `README.md`, `JIRA_WORKFLOW.md`, `CHECKPOINT.md`, `.github/pull_request_template.md`, and `TASK_TRACKER.csv` with Jira (`To Do`/`In Progress`/`Done` and `Jira Key` mapping), and resolved the A1/A3 dependency cycle to `A3 → A1 → A2`. |
+| 2026-12-02 | `SIP-16` (A3): Corrected PR review policy across `CONTRIBUTING.md`, `.github/pull_request_template.md`, `JIRA_WORKFLOW.md`, `AGENTS.md`, and `CHECKPOINT.md` to document Path A (team workflow) and Path B (solo-owner workflow) and distinguish GitHub formal approval, independent technical review, and product-owner acceptance. |

@@ -45,7 +45,7 @@ AI coding agents must follow [AGENTS.md](AGENTS.md), [MASTER_BLUEPRINT.md](MASTE
 ### Agent boundaries
 
 - Agents **may** inspect code, implement approved scope, run tests, update docs/trackers as `In Progress`, and open pull requests.
-- Agents **must NOT** merge pull requests, approve their own work, mark Jira issues `Done`, or resolve open product/architecture decisions without owner approval.
+- Agents **must NOT** merge pull requests, submit a GitHub approval review, approve their own work, mark Jira issues `Done`, or resolve open product/architecture decisions without owner approval.
 
 ---
 
@@ -115,9 +115,29 @@ When work cannot proceed due to an unresolved dependency, open decision, or miss
 
 ### Review and approval responsibilities
 
-- **Code / CI review:** Required checks and peer/reviewer sign-off must pass before merge.
-- **Independent specialist review:** High-risk financial calculations, data-integrity logic, and security/authorization changes require an independent (or second-model) review before acceptance ([MASTER_BLUEPRINT.md](MASTER_BLUEPRINT.md) Section 8).
-- **Product-owner approval:** Product-owner approval is required before merge where the project workflow requires it, and **only the product owner moves a Jira task to `Done`**.
+Keep these three governance steps distinct:
+
+1. **GitHub formal approval:** A GitHub PR `Approve` review from a different collaborator with appropriate repository permissions (GitHub does not allow a PR author — including a solo owner — to approve their own PR).
+2. **Independent technical review:** An objective code, financial-calculation, data-integrity, or security review by an independent collaborator or an independent AI reviewer (e.g., ChatGPT, Claude, or another independent model/specialist). **Never describe an independent AI review as a formal GitHub approval.**
+3. **Product-owner acceptance:** The final acceptance decision recorded in Jira (`Done`) after acceptance criteria, tests, and review evidence are verified.
+
+Two valid review paths apply depending on repository staffing:
+
+- **Path A — Team workflow:**
+  - A different GitHub collaborator with appropriate repository permissions performs the formal GitHub review (`Approve`).
+  - Required CI checks must pass.
+  - High-risk financial calculations, data-integrity logic, and security/authorization changes still require independent specialist/second-model review ([MASTER_BLUEPRINT.md](MASTER_BLUEPRINT.md) Section 8).
+  - Required product-owner acceptance is recorded in Jira before completion (`Done`).
+- **Path B — Solo-owner workflow (single GitHub account, e.g. `linuxfullstackdev`):**
+  - The PR author cannot formally approve their own PR in GitHub.
+  - An independent technical review must be performed using ChatGPT, Claude, or another independent reviewer (preserving all financial, security, and quality review standards).
+  - Record the independent review findings and their resolution in the PR conversation.
+  - Required CI/validation checks must pass.
+  - The owner may merge only if repository branch protection and required checks permit it.
+  - The product owner records acceptance in Jira (`Done`).
+  - Do not describe an independent AI review as a formal GitHub approval.
+
+Agents must **not** merge pull requests, submit approval reviews, or approve their own work, and **only the product owner moves a Jira task to `Done`**.
 
 ### Definition of Done
 

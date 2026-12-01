@@ -9,8 +9,7 @@ SIP-XX — https://linuxfullstackdev.atlassian.net/browse/SIP-XX
 
 ## Files or components changed
 
-<!-- List modified/added/removed files or modules. -->
-- 
+<!-- List modified, added, or removed files or modules. -->
 
 ## Testing performed and results
 
@@ -52,6 +51,8 @@ Commands and results:
 
 ## Review and approval expectations
 
-- Agents must **not** approve their own work, merge pull requests, or mark Jira tasks `Done`.
-- Required CI/test checks and code review must pass before merge.
-- Product-owner approval is required before merge where the project workflow requires it, and only the product owner transitions Jira status from `In Progress` to `Done` after acceptance.
+Keep **GitHub formal approval**, **independent technical review**, and **product-owner acceptance** distinct:
+
+- **Path A — Team workflow:** A different GitHub collaborator with repository permissions submits formal GitHub approval, required CI checks pass, high-risk financial/security changes receive independent specialist review, and the product owner records acceptance in Jira (`Done`).
+- **Path B — Solo-owner workflow (`linuxfullstackdev`):** The PR author cannot formally approve their own PR in GitHub. Obtain an independent technical review (e.g., via ChatGPT, Claude, or another independent reviewer), record review findings and their resolution in the PR conversation, ensure required CI/validation checks pass, and merge only if branch protection and required checks permit it. **Do not describe an independent AI review as a formal GitHub approval.**
+- Agents must **not** merge pull requests, submit an approval review, approve their own work, or mark Jira tasks `Done`. Only the product owner records acceptance and moves Jira status to `Done`.

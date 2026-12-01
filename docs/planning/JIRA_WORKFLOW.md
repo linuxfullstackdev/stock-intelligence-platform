@@ -53,11 +53,13 @@ Use the PR template in [`.github/pull_request_template.md`](../../.github/pull_r
 2. Create a branch containing the Jira key.
 3. Commit with the Jira key in each commit message.
 4. Open a PR whose title starts with `[SIP-XX]`.
-5. Review CI, tests, acceptance criteria, and evidence (including independent/second-model review for high-risk financial or security changes).
-6. Obtain required reviewer and product-owner approval before merge where the workflow requires it. Agents must not approve their own work or merge PRs.
-7. Only the product owner moves the Jira task to `Done` after acceptance.
+5. Run required CI/validation checks and complete review using the applicable path ([CONTRIBUTING.md](../../CONTRIBUTING.md)):
+   - **Path A — Team workflow:** A different GitHub collaborator with appropriate repository permissions submits the formal GitHub approval, required CI checks pass, high-risk financial/security changes receive independent specialist review, and product-owner acceptance is recorded in Jira.
+   - **Path B — Solo-owner workflow (`linuxfullstackdev` as sole PR author):** Because GitHub does not allow a PR author to approve their own PR, obtain an independent technical review (e.g., via ChatGPT, Claude, or another independent reviewer), record review findings and their resolution in the PR conversation, ensure required CI/validation checks pass, and merge only if branch protection and required checks permit it. Never describe an independent AI review as a formal GitHub approval.
+6. Agents must not submit an approval review, approve their own work, or merge PRs.
+7. Only the product owner records acceptance and moves the Jira task to `Done`.
 
-Do not rely on a PR being merged to prove product acceptance. Jira status is updated to `Done` only after the acceptance gate.
+Keep **GitHub formal approval**, **independent technical review**, and **product-owner acceptance** distinct. Do not rely on a PR being merged to prove product acceptance; Jira status transitions to `Done` only after the acceptance gate.
 
 ## 6. Connect GitHub to Jira
 
@@ -75,7 +77,7 @@ Every AI coding agent prompt must include:
 - Required tests and acceptance evidence.
 - Instruction to include the Jira key in branch, commits, and PR title.
 
-The agent must not approve its own work, merge PRs, or mark the Jira issue `Done`. It must report the PR URL, branch name, commit SHA, changed files, commands/tests actually run and results, limitations, and any unresolved acceptance criteria.
+The agent must not submit an approval review, approve its own work, merge PRs, or mark the Jira issue `Done`. It must report the PR URL, branch name, commit SHA, changed files, commands/tests actually run and results, limitations, and any unresolved acceptance criteria.
 
 ## 8. Source-of-truth and Jira-only issue policy
 
