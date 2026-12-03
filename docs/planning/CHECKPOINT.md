@@ -5,25 +5,28 @@
 **Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
 **Requirements matrix:** [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md)  
+**Open decisions register:** [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md)  
+**Architecture decisions (ADRs):** [docs/adr/README.md](../adr/README.md)  
+**Test strategy:** [TEST_STRATEGY.md](TEST_STRATEGY.md)  
 **Contribution guide:** [CONTRIBUTING.md](../../CONTRIBUTING.md)  
 **Jira & GitHub workflow:** [JIRA_WORKFLOW.md](JIRA_WORKFLOW.md)  
 **Task register:** [TASK_TRACKER.csv](TASK_TRACKER.csv)
 
 ## Current project snapshot
 
-- **Overall state:** Discovery / planning and repository governance; **application implementation has not started**.
+- **Overall state:** Phase 0 discovery / planning and architecture alignment; **application implementation has not started**.
 - **Current phase:** Phase 0 — Product discovery and repository governance.
 - **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
-- **Completed implementation tasks:** 0. No application code tasks have started or completed. A task is `Done` only after acceptance criteria, tests, review, and product-owner acceptance are recorded in Jira.
-- **In progress (Jira `In Progress`):** `A3` (`SIP-16`, repository governance standards — PR #51 merged to `main` at `33b5497`, awaiting product-owner transition to `Done` in Jira) and `A1` (`SIP-14`, requirements baseline — depends on `A3`; comprehensive matrix drafted at [REQUIREMENTS_MATRIX.md](REQUIREMENTS_MATRIX.md) with 106 traceable requirements, awaiting product-owner review and approval). `A2` (`SIP-15`) remains `To Do` pending `A1`.
+- **Completed tasks (Jira `Done`):** 2 (`A3` / `SIP-16` governance baseline, PR #51 merged `33b5497`; `A1` / `SIP-14` product requirements baseline, PR #52 merged `9f15715`). **0 application code tasks have started or completed.**
+- **In progress (Jira `In Progress`):** `A2` (`SIP-15` — Architecture decision records, depends on `A1`; drafted [docs/adr/README.md](../adr/README.md), `ADR-001`–`ADR-004`, [TEST_STRATEGY.md](TEST_STRATEGY.md), and reconciled [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md), awaiting product-owner review and PR acceptance).
 - **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
-- **Data provider / exchange coverage / final stack:** Open decisions remain unresolved; keep dependent implementation tasks `To Do` (or comment `Blocked:` in Jira if active work is blocked).
+- **Phase 0 → Phase 1 readiness:** Once `SIP-15` (`A2`) ADRs and [TEST_STRATEGY.md](TEST_STRATEGY.md) are approved and `A2` moves to `Done`, Phase 1 (`B1`–`B4`) unblocks. Downstream live-vendor (`C2`) and public-SaaS legal (`M4`) gates remain tracked in [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md).
 
 ## Delivery phase status
 
 | Phase | Name | Status | Planned exit evidence |
 |---:|---|---|---|
-| 0 | Product discovery and repository governance | In Progress | Approved MVP scope, requirements matrix, initial ADRs, repo workflow and test strategy |
+| 0 | Product discovery and repository governance | In Progress | Approved MVP scope (`A1`), initial ADRs & test strategy (`A2`), repo workflow (`A3`) |
 | 1 | Platform foundation and instrument master | To Do | Reproducible dev setup, CI checks and validated instrument master |
 | 2 | Market data and fundamentals | To Do | Approved data source, ingestion, quality report and formula validation |
 | 3 | Stock Screener MVP | To Do | Working screener API/UI, explainable filters, saved screens and known-answer tests |
@@ -39,36 +42,30 @@
 
 | ID | Jira | Task | Phase | Priority | Status | Gate / dependency |
 |---|---|---|---:|---|---|---|
-| A3 | SIP-16 | Repository standards and contribution guide | 0 | P0 | In Progress | None (predecessor to A1) |
-| A1 | SIP-14 | Product requirements baseline | 0 | P0 | In Progress | A3 (`SIP-16`); owner review required |
-| A2 | SIP-15 | Architecture decision records | 0 | P0 | To Do | A1 (`SIP-14`) |
-| B1–B4 | SIP-17–SIP-20 | Platform foundation | 1 | P0/P1 | To Do | A1–A3 |
-| C1–C5 | SIP-21–SIP-25 | Instrument and market-data platform | 2 | P0/P1 | To Do | Provider/licensing decisions |
-| D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions |
+| A3 | SIP-16 | Repository standards and contribution guide | 0 | P0 | Done | None (predecessor to A1; PR #51 merged `33b5497`) |
+| A1 | SIP-14 | Product requirements baseline | 0 | P0 | Done | A3 (`SIP-16`; PR #52 merged `9f15715`) |
+| A2 | SIP-15 | Architecture decision records | 0 | P0 | In Progress | A1 (`SIP-14`); ADR review & owner sign-off pending |
+| B1–B4 | SIP-17–SIP-20 | Platform foundation | 1 | P0/P1 | To Do | A1–A3 (`A2` sign-off required) |
+| C1–C5 | SIP-21–SIP-25 | Instrument and market-data platform | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
+| D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
-| F1–F4 | SIP-34–SIP-37 | Company detail and technical analysis | 4 | P1/P2 | To Do | Market data and indicator definitions |
-| G1–G3 | SIP-38–SIP-40 | Mutual Fund Screener | 5 | P1/P2 | To Do | Fund data provider |
-| H1–H3 | SIP-41–SIP-43 | Portfolio | 6 | P1/P2 | To Do | Auth, instrument and portfolio scope |
-| I1–I4 | SIP-44–SIP-47 | Trading Lab | 7 | P2 | To Do | Point-in-time data and indicators |
-| J1–J4 | SIP-48–SIP-51 | AI Research | 8 | P1/P2 | To Do | Source licences, provider and privacy decisions |
-| K1–K4 | SIP-52–SIP-55 | Academy (LMS) | 9 | P2 | To Do | Content rights and search ADR |
+| F1–F4 | SIP-34–SIP-37 | Company detail and technical analysis | 4 | P1/P2 | To Do | Market data, indicator definitions, charting (`ADR-002`) |
+| G1–G3 | SIP-38–SIP-40 | Mutual Fund Screener | 5 | P1/P2 | To Do | Fund data provider & `TRI` rules (`ADR-004`) |
+| H1–H3 | SIP-41–SIP-43 | Portfolio | 6 | P1/P2 | To Do | Auth, instrument and portfolio `FIFO`/CSV scope (`ADR-004`) |
+| I1–I4 | SIP-44–SIP-47 | Trading Lab | 7 | P2 | To Do | Point-in-time data and indicators (`ADR-001`, `ADR-004`) |
+| J1–J4 | SIP-48–SIP-51 | AI Research | 8 | P1/P2 | To Do | Source licences, BYOK provider & privacy controls (`ADR-004`) |
+| K1–K4 | SIP-52–SIP-55 | Academy (LMS) | 9 | P2 | To Do | Content rights & Elasticsearch ADR (`ADR-003`, `ADR-004`) |
 | L1–L2 | SIP-56–SIP-57 | Trade Journal | 9 | P2 | To Do | Auth and privacy |
-| M1–M4 | SIP-58–SIP-61 | Hardening and release | 10 | P0/P1 | To Do | Foundation and feature implementation |
+| M1–M4 | SIP-58–SIP-61 | Hardening and release | 10 | P0/P1 | To Do | Foundation, feature implementation & `#14` legal gate |
 
 [TASK_TRACKER.csv](TASK_TRACKER.csv) mirrors all 48 Jira tasks (`SIP-14`–`SIP-61`), owners, dependencies, and acceptance evidence. Jira remains the live source of truth for task status (`To Do`, `In Progress`, `Done`).
 
-## Open decisions that gate implementation
+## Open decisions & ADR governance
 
-1. Initial exchange universe: NSE only or NSE + BSE.
-2. Market/fundamental data vendors, licence, field coverage, pricing, attribution, redistribution and retention rights.
-3. EOD/delayed/live availability by module; intraday feasibility and cost.
-4. Backend/frontend/database/time-series/cache/jobs/search/deployment ADRs.
-5. Charting library and licence.
-6. Financial metric definitions, period conventions, consolidated vs standalone and restatements.
-7. Historical data depth and granularity.
-8. Portfolio import scope and future broker integration.
-9. AI providers, subscription vs API, data-sharing consent and budget.
-10. Hosting budget, tenancy model, Academy content licensing and applicable legal/compliance review.
+The canonical 14-item decision register is maintained in [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md) (`#1`–`#14`) and cross-referenced to `ADR-001`–`ADR-004` in [docs/adr/README.md](../adr/README.md):
+
+- **Pending `SIP-15` (`A2`) PR acceptance:** `ADR-001`–`ADR-004` document selected owner directions for product model (`#11`), NSE-first scope (`#1`), EOD + 15-min delayed intraday (`#4`), historical depth (`#7`), application & charting stack (`#5`, `#8`), TimescaleDB + Celery/Redis + Elasticsearch VPS memory budget (`#5`, `#12`), financial/MF/Portfolio conventions (`#6`, `#9`), AI BYOK/privacy (`#10`), and Academy media (`#13`).
+- **External execution gates remaining post-`A2`:** Confirmed vendor accounts/T&Cs in `C2` (`#2`, `#3`), formula/indicator fixture validation in `D2`/`F2`, numeric AI eval thresholds in `J4`, and formal SEBI/DPDP legal sign-off (`#14`) before any multi-user public launch (`M4`).
 
 ## Issue tracking policy
 
@@ -94,3 +91,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-02 | `SIP-16` (A3): Corrected PR review policy across `CONTRIBUTING.md`, `.github/pull_request_template.md`, `JIRA_WORKFLOW.md`, `AGENTS.md`, and `CHECKPOINT.md` to document Path A (team workflow) and Path B (solo-owner workflow) and distinguish GitHub formal approval, independent technical review, and product-owner acceptance. |
 | 2026-12-02 | `SIP-14` (A1): Created comprehensive traceable `docs/planning/REQUIREMENTS_MATRIX.md` (106 requirements across 20 areas: 48 Agreed, 37 Proposed, 21 Open Decision, plus conflicts/gaps/unmeasurable criteria); A3 PR #51 merged (`33b5497`); A1 remains `In Progress` pending product-owner review. |
 | 2026-12-03 | `SIP-14` (A1): Recorded product-owner alignment on canonical Phase 0 docs, personal-first/NSE-first MVP with EOD + 15-min delayed intraday, 25+ screener ratio suite, financial/MF/INR/IST conventions, SLOs, and `WCAG 2.1 AA` in `REQUIREMENTS_MATRIX.md` Sec 3.6; stack/infra/AI ADRs queued for `SIP-15` (A2) after PR #52 review. |
+| 2026-12-03 | `SIP-15` (A2): Owner marked `A3` (`SIP-16`) and `A1` (`SIP-14`) `Done` in Jira (`PR #52` merged `9f15715`) and transitioned `A2` (`SIP-15`) to `In Progress`; drafted [docs/adr/README.md](../adr/README.md), `ADR-001`–`ADR-004`, and [TEST_STRATEGY.md](TEST_STRATEGY.md), and reconciled [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md), `CHECKPOINT.md`, and `TASK_TRACKER.csv` (awaiting `A2` owner review). |
