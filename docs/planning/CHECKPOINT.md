@@ -1,6 +1,6 @@
 # Project Checkpoint — Stock Intelligence Platform
 
-**Last updated:** 2 December 2026  
+**Last updated:** 3 December 2026  
 **Repository:** https://github.com/linuxfullstackdev/stock-intelligence-platform  
 **Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
@@ -93,3 +93,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-01 | `SIP-16` (A3): Added `CONTRIBUTING.md`, reconciled `AGENTS.md`, `README.md`, `JIRA_WORKFLOW.md`, `CHECKPOINT.md`, `.github/pull_request_template.md`, and `TASK_TRACKER.csv` with Jira (`To Do`/`In Progress`/`Done` and `Jira Key` mapping), and resolved the A1/A3 dependency cycle to `A3 → A1 → A2`. |
 | 2026-12-02 | `SIP-16` (A3): Corrected PR review policy across `CONTRIBUTING.md`, `.github/pull_request_template.md`, `JIRA_WORKFLOW.md`, `AGENTS.md`, and `CHECKPOINT.md` to document Path A (team workflow) and Path B (solo-owner workflow) and distinguish GitHub formal approval, independent technical review, and product-owner acceptance. |
 | 2026-12-02 | `SIP-14` (A1): Created comprehensive traceable `docs/planning/REQUIREMENTS_MATRIX.md` (106 requirements across 20 areas: 48 Agreed, 37 Proposed, 21 Open Decision, plus conflicts/gaps/unmeasurable criteria); A3 PR #51 merged (`33b5497`); A1 remains `In Progress` pending product-owner review. |
+| 2026-12-03 | `SIP-14` (A1): Recorded product-owner alignment on canonical Phase 0 docs, personal-first/NSE-first MVP with EOD + 15-min delayed intraday, 25+ screener ratio suite, financial/MF/INR/IST conventions, SLOs, and `WCAG 2.1 AA` in `REQUIREMENTS_MATRIX.md` Sec 3.6; stack/infra/AI ADRs queued for `SIP-15` (A2) after PR #52 review. |
