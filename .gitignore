@@ -1,0 +1,25 @@
+# Python artifacts and local virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Node and frontend build artifacts
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Local environment secrets (never commit credentials)
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
