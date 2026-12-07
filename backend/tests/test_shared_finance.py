@@ -28,9 +28,8 @@ class TestSharedFinanceDecimals(unittest.TestCase):
 
     def test_to_decimal_rejects_float_bool_empty_and_non_finite(self) -> None:
         for invalid in (0.1, 12.34, True, False, "", "   ", "abc", "NaN", "Infinity", "-inf"):
-            with self.subTest(invalid=invalid):
-                with self.assertRaises(ValidationError):
-                    to_decimal(invalid)  # type: ignore[arg-type]
+            with self.subTest(invalid=invalid), self.assertRaises(ValidationError):
+                to_decimal(invalid)  # type: ignore[arg-type]
 
     def test_round_decimal_half_up_and_invalid_places(self) -> None:
         self.assertEqual(round_decimal(Decimal("12.345"), places=2), Decimal("12.35"))
@@ -43,7 +42,10 @@ class TestSharedFinanceDecimals(unittest.TestCase):
         self.assertEqual(safe_divide(Decimal("10"), Decimal("4")), (Decimal("2.5000"), None))
         self.assertEqual(safe_divide(None, Decimal("4")), (None, MissingReason.NOT_REPORTED))
         self.assertEqual(safe_divide(Decimal("10"), None), (None, MissingReason.NOT_REPORTED))
-        self.assertEqual(safe_divide(Decimal("10"), Decimal("0")), (None, MissingReason.ZERO_DENOMINATOR))
+        self.assertEqual(
+            safe_divide(Decimal("10"), Decimal("0")),
+            (None, MissingReason.ZERO_DENOMINATOR),
+        )
 
 
 class TestSharedFinanceTimezonesAndProvenance(unittest.TestCase):
@@ -56,7 +58,8 @@ class TestSharedFinanceTimezonesAndProvenance(unittest.TestCase):
         self.assertEqual(ist_open.minute, 15)
         self.assertEqual(format_ist_iso(utc_open), "2026-12-04T09:15:00+05:30")
 
-        ist_plus_530 = datetime(2026, 12, 4, 15, 30, tzinfo=timezone(timedelta(hours=5, minutes=30)))
+        ist_offset = timezone(timedelta(hours=5, minutes=30))
+        ist_plus_530 = datetime(2026, 12, 4, 15, 30, tzinfo=ist_offset)
         self.assertEqual(ensure_utc(ist_plus_530), datetime(2026, 12, 4, 10, 0, tzinfo=UTC))
 
     def test_naive_datetime_rejected(self) -> None:

@@ -9,11 +9,13 @@ DecimalInput = Decimal | int | str
 
 
 def to_decimal(value: DecimalInput) -> Decimal:
-    """Convert numeric values to finite Decimal, rejecting binary floats to prevent rounding drift."""
+    """Convert numeric input to finite Decimal while rejecting binary floats."""
     if isinstance(value, bool):
         raise ValidationError("Boolean values cannot be converted to financial Decimal.")
     if isinstance(value, float):
-        raise ValidationError("Binary float inputs are forbidden for financial values; pass Decimal, int, or str.")
+        raise ValidationError(
+            "Binary float inputs are forbidden for financial values; pass Decimal, int, or str."
+        )
     if isinstance(value, str) and not value.strip():
         raise ValidationError("Empty string cannot be converted to financial Decimal.")
 
@@ -42,7 +44,7 @@ def safe_divide(
     *,
     places: int = 4,
 ) -> tuple[Decimal | None, MissingReason | None]:
-    """Divide numerator by denominator while preserving missing/zero inputs (never coerce None -> 0)."""
+    """Divide numerator by denominator while preserving missing/zero inputs (never None -> 0)."""
     if numerator is None or denominator is None:
         return None, MissingReason.NOT_REPORTED
 

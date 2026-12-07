@@ -1,15 +1,17 @@
-"""Tests for local environment configuration, /health/ready states, and secret hygiene (SIP-18 / B2)."""
+"""Tests for local dev config, /health/ready states, and secret hygiene (SIP-18 / B2)."""
 
 import pathlib
 import unittest
 
 from fastapi.testclient import TestClient
+from pydantic import ValidationError as PydanticValidationError
 
 from sip_platform.api.app import create_app
 from sip_platform.core.config import Settings
 from sip_platform.core.readiness import (
     DependencyCheckResult,
     DependencyState,
+    ProbeCallable,
     evaluate_readiness,
 )
 from sip_platform.workers.celery_app import ping_worker
@@ -35,7 +37,7 @@ class TestHealthAndReadiness(unittest.TestCase):
     def test_all_dependencies_healthy_returns_200_ok(self) -> None:
         settings = Settings()
 
-        def ok_probe(name: str, required: bool):
+        def ok_probe(name: str, required: bool) -> ProbeCallable:
             return lambda _s: DependencyCheckResult(
                 name=name,
                 required=required,
@@ -90,7 +92,9 @@ class TestHealthAndReadiness(unittest.TestCase):
         client = TestClient(
             create_app(
                 settings=settings,
-                readiness_evaluator=lambda s: evaluate_readiness(s, probes=(pg_ok, redis_ok, es_down)),
+                readiness_evaluator=lambda s: evaluate_readiness(
+                    s, probes=(pg_ok, redis_ok, es_down)
+                ),
             )
         )
         resp = client.get("/health/ready")
@@ -113,7 +117,7 @@ class TestHealthAndReadiness(unittest.TestCase):
         self.assertNotIn(secret, resp.text)
 
     def test_invalid_readiness_timeout_rejected_and_worker_ping(self) -> None:
-        with self.assertRaises(Exception):
+        with self.assertRaises(PydanticValidationError):
             Settings(readiness_timeout_seconds=0.0)
         self.assertEqual(ping_worker(), "pong")
 
@@ -126,7 +130,15 @@ class TestLocalDevArtifacts(unittest.TestCase):
         env_example = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
         init_sql = (REPO_ROOT / "infra/postgres/init/01-extensions.sql").read_text(encoding="utf-8")
 
-        for service in ("postgres:", "redis:", "elasticsearch:", "backend:", "celery-worker:", "celery-beat:", "frontend:"):
+        for service in (
+            "postgres:",
+            "redis:",
+            "elasticsearch:",
+            "backend:",
+            "celery-worker:",
+            "celery-beat:",
+            "frontend:",
+        ):
             self.assertIn(service, compose)
 
         # ADR-003 memory/eviction/Timescale safeguards
@@ -135,7 +147,12 @@ class TestLocalDevArtifacts(unittest.TestCase):
         self.assertIn("-Xms${ES_JVM_HEAP:-512m} -Xmx${ES_JVM_HEAP:-512m}", compose)
         self.assertIn("CREATE EXTENSION IF NOT EXISTS timescaledb;", init_sql)
 
-        for key in ("SIP_DATABASE_URL=", "SIP_REDIS_URL=", "SIP_ELASTICSEARCH_URL=", "POSTGRES_PASSWORD="):
+        for key in (
+            "SIP_DATABASE_URL=",
+            "SIP_REDIS_URL=",
+            "SIP_ELASTICSEARCH_URL=",
+            "POSTGRES_PASSWORD=",
+        ):
             self.assertIn(key, env_example)
 
         # Verify BYOK keys are blank placeholders in .env.example

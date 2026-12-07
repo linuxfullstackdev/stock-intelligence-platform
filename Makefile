@@ -1,4 +1,4 @@
-.PHONY: env compose-config up down ps logs health test-backend
+.PHONY: env compose-config up down ps logs health test-backend validate-repo ci-local
 
 env:
 	@if [ ! -f .env ]; then cp .env.example .env && echo "Created .env from .env.example"; else echo ".env already exists"; fi
@@ -23,3 +23,8 @@ health:
 
 test-backend:
 	PYTHONPATH=backend/src python3 -m unittest discover -s backend/tests -v
+
+validate-repo:
+	python3 scripts/validate_repo.py
+
+ci-local: compose-config test-backend validate-repo

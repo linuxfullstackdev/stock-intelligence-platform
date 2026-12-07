@@ -1,4 +1,4 @@
-"""Data provenance, freshness isolation, and explicit null/missing semantics (ADR-004, REQ-055, REQ-056)."""
+"""Data provenance, freshness isolation, and null/missing semantics (ADR-004, REQ-055)."""
 
 from collections.abc import Iterable
 from datetime import datetime
@@ -54,7 +54,7 @@ class ProvenanceStamp(BaseModel):
 
 
 def assert_single_freshness_tier(stamps: Iterable[ProvenanceStamp]) -> FreshnessTier:
-    """Ensure a series or calculation uses exactly one FreshnessTier (never mixes EOD/Delayed/Live/Synthetic)."""
+    """Ensure a series or calculation uses one FreshnessTier (never mixes EOD/Delayed/Live)."""
     tiers = {stamp.freshness_tier for stamp in stamps}
     if not tiers:
         raise ProvenanceError("Cannot verify freshness tier for an empty provenance collection.")
