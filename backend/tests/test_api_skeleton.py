@@ -46,7 +46,8 @@ class TestApiSkeleton(unittest.TestCase):
             self.assertEqual(resp.status_code, 200, msg=f"Failed domain status: {descriptor.key}")
             data = resp.json()
             self.assertEqual(data["domain"], descriptor.key)
-            self.assertEqual(data["status"], "skeleton")
+            expected_status = "active" if descriptor.key == "accounts_ops" else "skeleton"
+            self.assertEqual(data["status"], expected_status)
 
         missing_resp = self.client.get("/api/v1/nonexistent_domain/status")
         self.assertEqual(missing_resp.status_code, 404)
