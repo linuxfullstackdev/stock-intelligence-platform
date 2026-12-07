@@ -23,6 +23,24 @@ class AuthorizationError(DomainError):
     code = "authorization_error"
 
 
+class AuthenticationError(DomainError):
+    """Raised when credentials or tokens are missing, expired, invalid, or revoked."""
+
+    code = "authentication_error"
+
+
+class ConflictError(DomainError):
+    """Raised when creating or updating state conflicts with an existing record."""
+
+    code = "conflict_error"
+
+
+class NotFoundError(DomainError):
+    """Raised when a requested domain record does not exist."""
+
+    code = "not_found_error"
+
+
 class ProvenanceError(DomainError):
     """Raised when required source, timestamp, or licence metadata is missing or invalid."""
 

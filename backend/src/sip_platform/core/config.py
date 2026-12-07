@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     celery_result_backend: str | None = Field(default=None)
     elasticsearch_url: str | None = Field(default=None)
     readiness_timeout_seconds: float = Field(default=2.0, gt=0.0, le=30.0)
+    # Authentication / JWT configuration (fail closed when jwt_secret_key is unset or short).
+    jwt_secret_key: SecretStr | None = Field(default=None)
+    jwt_algorithm: str = "HS256"
+    jwt_issuer: str = "sip-platform"
+    access_token_expire_minutes: int = Field(default=30, ge=1, le=1440)
+    refresh_token_expire_days: int = Field(default=7, ge=1, le=90)
+    allow_public_registration: bool = False
 
 
 @lru_cache(maxsize=1)

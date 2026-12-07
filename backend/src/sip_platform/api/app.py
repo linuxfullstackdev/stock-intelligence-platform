@@ -1,14 +1,24 @@
-"""FastAPI application factory wiring health checks and isolated domain routers."""
+"""FastAPI application factory wiring health checks, exception handlers, and domain routers."""
 
 from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, Response, status
+from fastapi import APIRouter, FastAPI, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy.orm import Session, sessionmaker
 
 from sip_platform import __version__
 from sip_platform.core.config import Settings, get_settings
+from sip_platform.core.database import create_session_factory
+from sip_platform.core.exceptions import (
+    AuthenticationError,
+    AuthorizationError,
+    ConflictError,
+    NotFoundError,
+    ValidationError,
+)
 from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer
 from sip_platform.core.readiness import DependencyState, ReadinessReport, evaluate_readiness
 from sip_platform.domains.academy.router import router as academy_router
@@ -53,19 +63,65 @@ class HealthResponse(BaseModel):
     domain_count: int
 
 
+def _register_domain_exception_handlers(application: FastAPI) -> None:
+    @application.exception_handler(AuthenticationError)
+    def _handle_auth_error(_request: Request, exc: AuthenticationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"error": exc.code, "detail": exc.message},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    @application.exception_handler(AuthorizationError)
+    def _handle_authz_error(_request: Request, exc: AuthorizationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"error": exc.code, "detail": exc.message},
+        )
+
+    @application.exception_handler(ConflictError)
+    def _handle_conflict(_request: Request, exc: ConflictError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"error": exc.code, "detail": exc.message},
+        )
+
+    @application.exception_handler(NotFoundError)
+    def _handle_not_found(_request: Request, exc: NotFoundError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"error": exc.code, "detail": exc.message},
+        )
+
+    @application.exception_handler(ValidationError)
+    def _handle_validation_error(_request: Request, exc: ValidationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={"error": exc.code, "detail": exc.message},
+        )
+
+
 def create_app(
     settings: Settings | None = None,
     readiness_evaluator: Callable[[Settings], ReadinessReport] = evaluate_readiness,
+    session_factory: sessionmaker[Session] | None = None,
 ) -> FastAPI:
     """Construct the modular monolith FastAPI application."""
     resolved = settings or get_settings()
+    resolved_factory = session_factory or (
+        create_session_factory(resolved.database_url) if resolved.database_url else None
+    )
+
     application = FastAPI(
         title=resolved.app_name,
         version=__version__,
         description=(
-            "Modular monolith API for Indian equity and mutual-fund research (SIP-18 / B2)."
+            "Modular monolith API for Indian equity and mutual-fund research (SIP-20 / B4)."
         ),
     )
+    application.state.settings = resolved
+    application.state.session_factory = resolved_factory
+    _register_domain_exception_handlers(application)
 
     @application.get(
         "/health",

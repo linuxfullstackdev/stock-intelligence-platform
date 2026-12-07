@@ -2,9 +2,12 @@
 
 from sip_platform.core.config import Settings, get_settings
 from sip_platform.core.exceptions import (
+    AuthenticationError,
     AuthorizationError,
+    ConflictError,
     DomainError,
     MixedFreshnessTierError,
+    NotFoundError,
     ProvenanceError,
     ValidationError,
 )
@@ -16,12 +19,15 @@ from sip_platform.core.layers import (
 )
 
 __all__ = [
+    "AuthenticationError",
     "AuthorizationError",
+    "ConflictError",
     "DOMAIN_REGISTRY",
     "DataLayer",
     "DomainDescriptor",
     "DomainError",
     "MixedFreshnessTierError",
+    "NotFoundError",
     "ProvenanceError",
     "Settings",
     "ValidationError",
