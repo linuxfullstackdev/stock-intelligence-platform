@@ -39,11 +39,13 @@ def _find_boundary_violations(module_name: str, source: str) -> list[str]:
 
         # Rule 2: no domain or api module may import another package's adapters directly.
         if "adapters" in imp_parts:
-            adapter_owner = imp_parts[2] if len(imp_parts) >= 4 and imp_parts[1] == "domains" else None
+            adapter_owner = (
+                imp_parts[2] if len(imp_parts) >= 4 and imp_parts[1] == "domains" else None
+            )
             if current_domain is None or adapter_owner != current_domain:
                 violations.append(f"{module_name} imports private adapters {imp}")
 
-        # Rule 3: cross-domain imports may target ONLY another domain's public package or contracts.py.
+        # Rule 3: cross-domain imports target ONLY public package or contracts.py.
         if (
             current_domain is not None
             and len(imp_parts) >= 3
@@ -97,24 +99,40 @@ class TestDomainBoundaries(unittest.TestCase):
         self.assertEqual(all_violations, [])
 
     def test_boundary_checker_rejects_illegal_cross_domain_and_adapter_imports(self) -> None:
-        illegal_service_import = "from sip_platform.domains.portfolio.service import PortfolioService\n"
+        illegal_service_import = (
+            "from sip_platform.domains.portfolio.service import PortfolioService\n"
+        )
         self.assertTrue(
-            _find_boundary_violations("sip_platform.domains.screener.service", illegal_service_import)
+            _find_boundary_violations(
+                "sip_platform.domains.screener.service", illegal_service_import
+            )
         )
 
-        illegal_adapter_import = "from sip_platform.domains.market_data.adapters.base import ProviderAdapter\n"
+        illegal_adapter_import = (
+            "from sip_platform.domains.market_data.adapters.base import ProviderAdapter\n"
+        )
         self.assertTrue(
-            _find_boundary_violations("sip_platform.domains.screener.router", illegal_adapter_import)
+            _find_boundary_violations(
+                "sip_platform.domains.screener.router", illegal_adapter_import
+            )
         )
 
-        illegal_upward_import = "from sip_platform.domains.instruments.contracts import InstrumentContract\n"
+        illegal_upward_import = (
+            "from sip_platform.domains.instruments.contracts import InstrumentContract\n"
+        )
         self.assertTrue(
-            _find_boundary_violations("sip_platform.shared_finance.decimals", illegal_upward_import)
+            _find_boundary_violations(
+                "sip_platform.shared_finance.decimals", illegal_upward_import
+            )
         )
 
-        allowed_contract_import = "from sip_platform.domains.instruments.contracts import InstrumentContract\n"
+        allowed_contract_import = (
+            "from sip_platform.domains.instruments.contracts import InstrumentContract\n"
+        )
         self.assertEqual(
-            _find_boundary_violations("sip_platform.domains.portfolio.service", allowed_contract_import),
+            _find_boundary_violations(
+                "sip_platform.domains.portfolio.service", allowed_contract_import
+            ),
             [],
         )
 

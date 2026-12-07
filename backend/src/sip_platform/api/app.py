@@ -62,10 +62,17 @@ def create_app(
     application = FastAPI(
         title=resolved.app_name,
         version=__version__,
-        description="Modular monolith API for Indian equity and mutual-fund research (SIP-18 / B2).",
+        description=(
+            "Modular monolith API for Indian equity and mutual-fund research (SIP-18 / B2)."
+        ),
     )
 
-    @application.get("/health", response_model=HealthResponse, tags=["Platform"], operation_id="health_check")
+    @application.get(
+        "/health",
+        response_model=HealthResponse,
+        tags=["Platform"],
+        operation_id="health_check",
+    )
     def health_check() -> HealthResponse:
         return HealthResponse(
             status="ok",

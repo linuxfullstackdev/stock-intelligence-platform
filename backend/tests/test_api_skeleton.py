@@ -35,7 +35,10 @@ class TestApiSkeleton(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         payload = response.json()
         self.assertEqual(payload["data_layers"], [layer.value for layer in DataLayer])
-        self.assertEqual([item["key"] for item in payload["domains"]], [d.key for d in DOMAIN_REGISTRY])
+        self.assertEqual(
+            [item["key"] for item in payload["domains"]],
+            [d.key for d in DOMAIN_REGISTRY],
+        )
 
     def test_each_domain_status_endpoint_and_404_invalid(self) -> None:
         for descriptor in DOMAIN_REGISTRY:

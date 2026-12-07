@@ -1,4 +1,4 @@
-"""Dependency readiness checks for PostgreSQL/TimescaleDB, Redis, and Elasticsearch (B2 / ADR-003)."""
+"""Dependency readiness checks for Postgres/Timescale, Redis, and Elasticsearch (B2)."""
 
 from collections.abc import Callable
 from datetime import UTC, datetime

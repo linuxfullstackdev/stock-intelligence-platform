@@ -49,7 +49,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=2,
         data_layers=(DataLayer.RAW_OBSERVATION, DataLayer.NORMALIZED),
         has_external_adapters=True,
-        summary="Licensed provider adapters, source registry, EOD/15m bars, and corporate-action adjustments.",
+        summary=(
+            "Licensed provider adapters, source registry, EOD/15m bars, and CA adjustments."
+        ),
     ),
     DomainDescriptor(
         key="fundamentals",
@@ -57,7 +59,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=2,
         data_layers=(DataLayer.RAW_OBSERVATION, DataLayer.NORMALIZED, DataLayer.DERIVED),
         has_external_adapters=False,
-        summary="Consolidated/standalone statement lineage, versioned 25+ formula registry, valuation history.",
+        summary=(
+            "Consolidated/standalone statement lineage, 25+ formula registry, valuation history."
+        ),
     ),
     DomainDescriptor(
         key="screener",
@@ -65,7 +69,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=3,
         data_layers=(DataLayer.DERIVED, DataLayer.USER_OWNED),
         has_external_adapters=False,
-        summary="Allowlisted typed filter DSL, safe parameterized execution, saved screens, and alerts.",
+        summary=(
+            "Allowlisted typed filter DSL, safe parameterized execution, saved screens, alerts."
+        ),
     ),
     DomainDescriptor(
         key="technicals",
@@ -73,7 +79,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=4,
         data_layers=(DataLayer.DERIVED, DataLayer.USER_OWNED),
         has_external_adapters=False,
-        summary="Split-safe indicator series (SMA/EMA/RSI/MACD/ATR/ADX/BB/VWAP) separate from signal rules.",
+        summary=(
+            "Split-safe indicator series (SMA/EMA/RSI/MACD/ATR/ADX/BB/VWAP) separate from rules."
+        ),
     ),
     DomainDescriptor(
         key="mutual_funds",
@@ -81,7 +89,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=5,
         data_layers=(DataLayer.MASTER_REFERENCE, DataLayer.RAW_OBSERVATION, DataLayer.DERIVED),
         has_external_adapters=False,
-        summary="Distinct scheme/Direct-Regular/Growth-IDCW identity, NAV lineage, and TRI benchmark analytics.",
+        summary=(
+            "Distinct scheme/Direct-Regular/Growth-IDCW identity, NAV lineage, and TRI analytics."
+        ),
     ),
     DomainDescriptor(
         key="portfolio",
@@ -97,7 +107,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=7,
         data_layers=(DataLayer.USER_OWNED, DataLayer.DERIVED),
         has_external_adapters=False,
-        summary="Versioned strategy schemas, point-in-time backtesting without look-ahead bias, walk-forward tests.",
+        summary=(
+            "Versioned strategy schemas, point-in-time backtesting without leakage, walk-forward."
+        ),
     ),
     DomainDescriptor(
         key="ai_research",
@@ -105,7 +117,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=8,
         data_layers=(DataLayer.RAW_OBSERVATION, DataLayer.DERIVED, DataLayer.USER_OWNED),
         has_external_adapters=True,
-        summary="Evidence registry, BYOK/Ollama adapters, opt-in privacy gates, and cited research output.",
+        summary=(
+            "Evidence registry, BYOK/Ollama adapters, opt-in privacy gates, and cited output."
+        ),
     ),
     DomainDescriptor(
         key="academy",
@@ -113,7 +127,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=9,
         data_layers=(DataLayer.MASTER_REFERENCE, DataLayer.USER_OWNED),
         has_external_adapters=False,
-        summary="Learning paths, courses/modules/lessons, quizzes, bookmarks, and ES search with PG fallback.",
+        summary=(
+            "Learning paths, courses/modules/lessons, quizzes, bookmarks, and ES/PG fallback."
+        ),
     ),
     DomainDescriptor(
         key="journal",
@@ -121,7 +137,9 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=9,
         data_layers=(DataLayer.USER_OWNED, DataLayer.DERIVED),
         has_external_adapters=False,
-        summary="Private pre/post-trade journaling, behavioural tags, attachments, and rule-adherence analytics.",
+        summary=(
+            "Private pre/post-trade journaling, behavioural tags, attachments, and analytics."
+        ),
     ),
 )
 

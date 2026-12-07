@@ -8,7 +8,12 @@ from sip_platform.core.exceptions import (
     ProvenanceError,
     ValidationError,
 )
-from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer, DomainDescriptor, get_domain_descriptor
+from sip_platform.core.layers import (
+    DOMAIN_REGISTRY,
+    DataLayer,
+    DomainDescriptor,
+    get_domain_descriptor,
+)
 
 __all__ = [
     "AuthorizationError",

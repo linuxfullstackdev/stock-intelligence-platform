@@ -11,7 +11,9 @@ IST_ZONE = ZoneInfo("Asia/Kolkata")
 
 def _require_aware(dt: datetime) -> datetime:
     if dt.tzinfo is None or dt.utcoffset() is None:
-        raise ValidationError("Naive datetime is forbidden; supply an explicit timezone-aware datetime.")
+        raise ValidationError(
+            "Naive datetime is forbidden; supply an explicit timezone-aware datetime."
+        )
     return dt
 
 

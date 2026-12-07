@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     display_timezone: str = "Asia/Kolkata"
     default_exchange: str = "NSE"
-    # Connection URIs must come from runtime env vars (.env / deployment env), never committed secrets.
+    # Connection URIs come from runtime env vars (.env / deploy env), never committed secrets.
     database_url: str | None = Field(default=None)
     redis_url: str | None = Field(default=None)
     celery_broker_url: str | None = Field(default=None)

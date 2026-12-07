@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install backend and dev tooling
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pip-audit
+
+      - name: Run ruff lint checks
+        working-directory: backend
+        run: ruff check src tests ../scripts/validate_repo.py
+
+      - name: Run strict mypy type checks
+        working-directory: backend
+        run: mypy src
+
+      - name: Run pytest test suite
+        working-directory: backend
+        run: pytest -v
+
+      - name: Validate governance, links, CSV tracker & secret hygiene
+        run: python scripts/validate_repo.py
+
+      - name: Verify Python package dependency consistency and vulnerabilities
+        working-directory: backend
+        run: |
+          pip check
+          pip-audit
+
+  frontend:
+    name: Frontend Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit tests
+        run: npm test
+
+      - name: Build production static bundle
+        run: npm run build
+
+      - name: Audit runtime frontend dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  compose:
+    name: Docker Compose Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml configuration
+        run: docker compose config --quiet
