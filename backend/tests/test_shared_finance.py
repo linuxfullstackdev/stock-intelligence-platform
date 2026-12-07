@@ -1,8 +1,8 @@
 """Normal, boundary, invalid-input, and failure tests for shared_finance primitives."""
 
+import unittest
 from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
-import unittest
 
 from pydantic import ValidationError as PydanticValidationError
 
