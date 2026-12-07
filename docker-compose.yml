@@ -1,0 +1,159 @@
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    container_name: sip-postgres
+    restart: unless-stopped
+    mem_limit: 2048m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sip_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-sip_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sip_local_dev_password_change_me}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - sip_pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sip_user} -d ${POSTGRES_DB:-sip_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    container_name: sip-redis
+    restart: unless-stopped
+    mem_limit: 256m
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 200mb
+      - --maxmemory-policy
+      - noeviction
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - sip_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    container_name: sip-elasticsearch
+    restart: unless-stopped
+    mem_limit: 1024m
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms${ES_JVM_HEAP:-512m} -Xmx${ES_JVM_HEAP:-512m}"
+    ports:
+      - "${ES_PORT:-9200}:9200"
+    volumes:
+      - sip_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sip-backend
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      SIP_APP_NAME: ${SIP_APP_NAME:-Stock Intelligence Platform}
+      SIP_ENVIRONMENT: ${SIP_ENVIRONMENT:-development}
+      SIP_API_PREFIX: ${SIP_API_PREFIX:-/api/v1}
+      SIP_DISPLAY_TIMEZONE: ${SIP_DISPLAY_TIMEZONE:-Asia/Kolkata}
+      SIP_DEFAULT_EXCHANGE: ${SIP_DEFAULT_EXCHANGE:-NSE}
+      SIP_DATABASE_URL: ${SIP_DATABASE_URL:-postgresql+psycopg://sip_user:sip_local_dev_password_change_me@postgres:5432/sip_dev}
+      SIP_REDIS_URL: ${SIP_REDIS_URL:-redis://redis:6379/0}
+      SIP_CELERY_BROKER_URL: ${SIP_CELERY_BROKER_URL:-redis://redis:6379/0}
+      SIP_CELERY_RESULT_BACKEND: ${SIP_CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      SIP_ELASTICSEARCH_URL: ${SIP_ELASTICSEARCH_URL:-http://elasticsearch:9200}
+      SIP_READINESS_TIMEOUT_SECONDS: ${SIP_READINESS_TIMEOUT_SECONDS:-2.0}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  celery-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sip-celery-worker
+    restart: unless-stopped
+    mem_limit: 512m
+    command: ["celery", "-A", "sip_platform.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment:
+      SIP_ENVIRONMENT: ${SIP_ENVIRONMENT:-development}
+      SIP_DISPLAY_TIMEZONE: ${SIP_DISPLAY_TIMEZONE:-Asia/Kolkata}
+      SIP_DATABASE_URL: ${SIP_DATABASE_URL:-postgresql+psycopg://sip_user:sip_local_dev_password_change_me@postgres:5432/sip_dev}
+      SIP_REDIS_URL: ${SIP_REDIS_URL:-redis://redis:6379/0}
+      SIP_CELERY_BROKER_URL: ${SIP_CELERY_BROKER_URL:-redis://redis:6379/0}
+      SIP_CELERY_RESULT_BACKEND: ${SIP_CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      SIP_ELASTICSEARCH_URL: ${SIP_ELASTICSEARCH_URL:-http://elasticsearch:9200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sip-celery-beat
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["celery", "-A", "sip_platform.workers.celery_app:celery_app", "beat", "--loglevel=info"]
+    environment:
+      SIP_ENVIRONMENT: ${SIP_ENVIRONMENT:-development}
+      SIP_DISPLAY_TIMEZONE: ${SIP_DISPLAY_TIMEZONE:-Asia/Kolkata}
+      SIP_CELERY_BROKER_URL: ${SIP_CELERY_BROKER_URL:-redis://redis:6379/0}
+      SIP_CELERY_RESULT_BACKEND: ${SIP_CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sip-frontend
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  sip_pg_data:
+  sip_redis_data:
+  sip_es_data:

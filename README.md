@@ -13,6 +13,7 @@ A modular research and decision-support platform for Indian equities and mutual 
 - [Open Decisions](docs/requirements/OPEN_DECISIONS.md) — decisions requiring product-owner approval.
 - [Architecture Decisions (ADRs)](docs/adr/README.md) — Phase 0 approved stack, storage, licensing, and compliance ADRs.
 - [Domain Boundaries](docs/architecture/DOMAIN_BOUNDARIES.md) — 12-domain modular monolith dependency rules (`backend/` + `frontend/`).
+- [Local Dev Setup](docs/operations/LOCAL_DEV_SETUP.md) — reproducible Docker Compose setup (`TimescaleDB`, `Redis/Celery`, `Elasticsearch`, `FastAPI`, `Vite`), `.env.example`, and health checks (`SIP-18` / `B2`).
 
 ## Main product navigation
 1. Academy (LMS)
@@ -25,7 +26,7 @@ A modular research and decision-support platform for Indian equities and mutual 
 Company detail, fundamental research, technical analysis and mutual-fund analysis support these main areas.
 
 ## Current status
-Phase 0 (`A1`–`A3`) complete; Phase 1 modular monolith skeleton (`B1` / `SIP-17`) in progress (`backend/` + `frontend/`). See [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md), and [CHECKPOINT.md](docs/planning/CHECKPOINT.md) before starting work.
+Phase 0 (`A1`–`A3`) and Phase 1 skeleton (`B1` / `SIP-17`) complete; Phase 1 local environment (`B2` / `SIP-18`) in progress (`docker-compose.yml`, `.env.example`, `/health/ready`). See [LOCAL_DEV_SETUP.md](docs/operations/LOCAL_DEV_SETUP.md), [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md), and [CHECKPOINT.md](docs/planning/CHECKPOINT.md) before starting work.
 
 ## Working agreement
 Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`); GitHub is the source of truth for code, branches, commits, pull requests, and CI; and this repository holds canonical product, architecture, and governance documentation. Preserve requirements labelled **Agreed**, and do not treat **Proposed** or **Open Decision** items as settled. Every task must satisfy acceptance criteria, automated tests, and independent/product-owner review before it is marked `Done`.

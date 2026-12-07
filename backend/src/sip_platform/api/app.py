@@ -1,14 +1,16 @@
 """FastAPI application factory wiring health checks and isolated domain routers."""
 
+from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Response, status
 from pydantic import BaseModel, ConfigDict
 
 from sip_platform import __version__
 from sip_platform.core.config import Settings, get_settings
 from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer
+from sip_platform.core.readiness import DependencyState, ReadinessReport, evaluate_readiness
 from sip_platform.domains.academy.router import router as academy_router
 from sip_platform.domains.accounts_ops.router import router as accounts_ops_router
 from sip_platform.domains.ai_research.router import router as ai_research_router
@@ -51,13 +53,16 @@ class HealthResponse(BaseModel):
     domain_count: int
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    readiness_evaluator: Callable[[Settings], ReadinessReport] = evaluate_readiness,
+) -> FastAPI:
     """Construct the modular monolith FastAPI application."""
     resolved = settings or get_settings()
     application = FastAPI(
         title=resolved.app_name,
         version=__version__,
-        description="Modular monolith API for Indian equity and mutual-fund research (SIP-17 / B1).",
+        description="Modular monolith API for Indian equity and mutual-fund research (SIP-18 / B2).",
     )
 
     @application.get("/health", response_model=HealthResponse, tags=["Platform"], operation_id="health_check")
@@ -70,6 +75,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             display_timezone=resolved.display_timezone,
             domain_count=len(DOMAIN_REGISTRY),
         )
+
+    @application.get(
+        "/health/ready",
+        response_model=ReadinessReport,
+        tags=["Platform"],
+        operation_id="readiness_check",
+    )
+    def readiness_check(response: Response) -> ReadinessReport:
+        report = readiness_evaluator(resolved)
+        if report.status == DependencyState.UNAVAILABLE:
+            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return report
 
     api_router = APIRouter(prefix=resolved.api_prefix)
 
