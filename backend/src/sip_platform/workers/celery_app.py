@@ -26,9 +26,10 @@ def create_celery_app(settings: Settings | None = None) -> Any:
         worker_prefetch_multiplier=1,
     )
 
-    @worker_app.task(name="sip_platform.workers.ping")
     def _ping() -> str:
         return "pong"
+
+    worker_app.task(name="sip_platform.workers.ping")(_ping)
 
     return worker_app
 
