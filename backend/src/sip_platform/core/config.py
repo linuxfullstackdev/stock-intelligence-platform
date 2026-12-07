@@ -21,10 +21,13 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     display_timezone: str = "Asia/Kolkata"
     default_exchange: str = "NSE"
-    # Placeholder connection URIs must come from runtime env vars (B2/production), never committed secrets.
+    # Connection URIs must come from runtime env vars (.env / deployment env), never committed secrets.
     database_url: str | None = Field(default=None)
     redis_url: str | None = Field(default=None)
+    celery_broker_url: str | None = Field(default=None)
+    celery_result_backend: str | None = Field(default=None)
     elasticsearch_url: str | None = Field(default=None)
+    readiness_timeout_seconds: float = Field(default=2.0, gt=0.0, le=30.0)
 
 
 @lru_cache(maxsize=1)

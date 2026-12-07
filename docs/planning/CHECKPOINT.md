@@ -1,6 +1,6 @@
 # Project Checkpoint — Stock Intelligence Platform
 
-**Last updated:** 6 December 2026  
+**Last updated:** 7 December 2026  
 **Repository:** https://github.com/linuxfullstackdev/stock-intelligence-platform  
 **Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
@@ -14,11 +14,11 @@
 
 ## Current project snapshot
 
-- **Overall state:** Phase 1 modular monolith skeleton (`B1` / `SIP-17`) in progress; Phase 0 discovery/governance/ADRs completed.
+- **Overall state:** Phase 1 local development environment (`B2` / `SIP-18`) in progress; Phase 0 and `B1` skeleton completed.
 - **Current phase:** Phase 1 — Platform foundation and instrument master.
 - **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
-- **Completed tasks (Jira `Done`):** 3 (`A3` / `SIP-16` governance baseline, PR #51 merged `33b5497`; `A1` / `SIP-14` product requirements baseline, PR #52 merged `9f15715`; `A2` / `SIP-15` ADRs & test strategy, PR #53 merged `4b34741`). **0 Phase 1+ application tasks marked `Done` yet.**
-- **In progress (Jira `In Progress`):** `B1` (`SIP-17` — Architecture and domain module skeleton, depends on `A1, A2, A3`; drafted `backend/` 12-domain FastAPI modular monolith + `shared_finance`, `frontend/` React/Vite/TypeScript module skeleton + run guide, `docs/architecture/DOMAIN_BOUNDARIES.md`, and AST/finance/API tests, awaiting review).
+- **Completed tasks (Jira `Done`):** 4 (`A3` / `SIP-16`, PR #51 `33b5497`; `A1` / `SIP-14`, PR #52 `9f15715`; `A2` / `SIP-15`, PR #53 `4b34741`; `B1` / `SIP-17` modular monolith skeleton, PR #54 merged `2172f7b`).
+- **In progress (Jira `In Progress`):** `B2` (`SIP-18` — Local development environment, depends on `A2, B1`; added `docker-compose.yml` for `PostgreSQL 16 + TimescaleDB`, `Redis/Celery`, capped `Elasticsearch 8`, `FastAPI` + `Vite`, `.env.example`, `/health/ready`, `Makefile`, `LOCAL_DEV_SETUP.md`, and readiness/compose tests).
 - **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
 - **Phase 0 → Phase 1 readiness:** Phase 0 (`A1`–`A3`) is complete in Jira. Live market-data vendor accounts/T&Cs (`C2`) and public-SaaS legal sign-off (`M4`) remain tracked as external downstream gates in [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md).
 
@@ -27,7 +27,7 @@
 | Phase | Name | Status | Planned exit evidence |
 |---:|---|---|---|
 | 0 | Product discovery and repository governance | Done | Approved MVP scope (`A1`), initial ADRs & test strategy (`A2`), repo workflow (`A3`) |
-| 1 | Platform foundation and instrument master | In Progress | Reproducible dev setup, CI checks and validated instrument master (`B1` in review) |
+| 1 | Platform foundation and instrument master | In Progress | Reproducible dev setup, CI checks and validated instrument master (`B1` Done; `B2` in review) |
 | 2 | Market data and fundamentals | To Do | Approved data source, ingestion, quality report and formula validation |
 | 3 | Stock Screener MVP | To Do | Working screener API/UI, explainable filters, saved screens and known-answer tests |
 | 4 | Technical analysis and research views | To Do | Validated indicators, charts and company research views |
@@ -45,8 +45,9 @@
 | A3 | SIP-16 | Repository standards and contribution guide | 0 | P0 | Done | None (predecessor to A1; PR #51 merged `33b5497`) |
 | A1 | SIP-14 | Product requirements baseline | 0 | P0 | Done | A3 (`SIP-16`; PR #52 merged `9f15715`) |
 | A2 | SIP-15 | Architecture decision records | 0 | P0 | Done | A1 (`SIP-14`; PR #53 merged `4b34741`) |
-| B1 | SIP-17 | Architecture and domain module skeleton | 1 | P0 | In Progress | A1–A3; `DOMAIN_BOUNDARIES.md`, `backend/`, `frontend/`, tests awaiting review |
-| B2–B4 | SIP-18–SIP-20 | Dev setup, CI, and auth | 1 | P0/P1 | To Do | `B1` (`SIP-17`) |
+| B1 | SIP-17 | Architecture and domain module skeleton | 1 | P0 | Done | A1–A3; PR #54 merged `2172f7b` |
+| B2 | SIP-18 | Local development environment | 1 | P0 | In Progress | `A2, B1`; Compose stack, `.env.example`, `/health/ready`, runbook awaiting review |
+| B3–B4 | SIP-19–SIP-20 | CI and authentication | 1 | P0/P1 | To Do | `B1` (`SIP-17`) / `B2` (`SIP-18`) |
 | C1–C5 | SIP-21–SIP-25 | Instrument and market-data platform | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
@@ -65,7 +66,7 @@
 
 The canonical 14-item decision register is maintained in [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md) (`#1`–`#14`) and cross-referenced to `ADR-001`–`ADR-004` in [docs/adr/README.md](../adr/README.md):
 
-- **Pending `SIP-15` (`A2`) PR acceptance:** `ADR-001`–`ADR-004` document selected owner directions for product model (`#11`), NSE-first scope (`#1`), EOD + 15-min delayed intraday (`#4`), historical depth (`#7`), application & charting stack (`#5`, `#8`), TimescaleDB + Celery/Redis + Elasticsearch VPS memory budget (`#5`, `#12`), financial/MF/Portfolio conventions (`#6`, `#9`), AI BYOK/privacy (`#10`), and Academy media (`#13`).
+- **Phase 0 ADRs (`SIP-15` / `A2` Done):** `ADR-001`–`ADR-004` establish product model (`#11`), NSE-first scope (`#1`), EOD + 15-min delayed intraday (`#4`), historical depth (`#7`), application & charting stack (`#5`, `#8`), TimescaleDB + Celery/Redis + Elasticsearch VPS memory budget (`#5`, `#12`), financial/MF/Portfolio conventions (`#6`, `#9`), AI BYOK/privacy (`#10`), and Academy media (`#13`).
 - **External execution gates remaining post-`A2`:** Confirmed vendor accounts/T&Cs in `C2` (`#2`, `#3`), formula/indicator fixture validation in `D2`/`F2`, numeric AI eval thresholds in `J4`, and formal SEBI/DPDP legal sign-off (`#14`) before any multi-user public launch (`M4`).
 
 ## Issue tracking policy
@@ -94,3 +95,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-03 | `SIP-14` (A1): Recorded product-owner alignment on canonical Phase 0 docs, personal-first/NSE-first MVP with EOD + 15-min delayed intraday, 25+ screener ratio suite, financial/MF/INR/IST conventions, SLOs, and `WCAG 2.1 AA` in `REQUIREMENTS_MATRIX.md` Sec 3.6; stack/infra/AI ADRs queued for `SIP-15` (A2) after PR #52 review. |
 | 2026-12-03 | `SIP-15` (A2): Owner marked `A3` (`SIP-16`) and `A1` (`SIP-14`) `Done` in Jira (`PR #52` merged `9f15715`) and transitioned `A2` (`SIP-15`) to `In Progress`; drafted [docs/adr/README.md](../adr/README.md), `ADR-001`–`ADR-004`, and [TEST_STRATEGY.md](TEST_STRATEGY.md), and reconciled [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md), `CHECKPOINT.md`, and `TASK_TRACKER.csv` (awaiting `A2` owner review). |
 | 2026-12-06 | `SIP-17` (B1): Owner marked `A2` (`SIP-15`) `Done` in Jira (`PR #53` merged `4b34741`) and moved `B1` (`SIP-17`) to `In Progress`; scaffolded 12-domain FastAPI modular monolith (`backend/`), React/Vite/TypeScript skeleton (`frontend/`), [DOMAIN_BOUNDARIES.md](../architecture/DOMAIN_BOUNDARIES.md), and automated boundary/finance/API tests (awaiting `B1` PR review). |
+| 2026-12-07 | `SIP-18` (B2): Owner marked `B1` (`SIP-17`) `Done` in Jira (`PR #54` merged `2172f7b`) and moved `B2` (`SIP-18`) to `In Progress`; added `docker-compose.yml` (`TimescaleDB`, `Redis/Celery`, capped `Elasticsearch`, `backend`, `frontend`), `.env.example`, `/health/ready`, `Makefile`, [LOCAL_DEV_SETUP.md](../operations/LOCAL_DEV_SETUP.md), and readiness tests. |
