@@ -11,6 +11,8 @@ A modular research and decision-support platform for Indian equities and mutual 
 - [Task Tracker](docs/planning/TASK_TRACKER.csv) — 48-task register mapped to Jira keys (`SIP-14`–`SIP-61`).
 - [Delivery Roadmap](docs/planning/ROADMAP.md) — phase outcomes and exit gates.
 - [Open Decisions](docs/requirements/OPEN_DECISIONS.md) — decisions requiring product-owner approval.
+- [Architecture Decisions (ADRs)](docs/adr/README.md) — Phase 0 approved stack, storage, licensing, and compliance ADRs.
+- [Domain Boundaries](docs/architecture/DOMAIN_BOUNDARIES.md) — 12-domain modular monolith dependency rules (`backend/` + `frontend/`).
 
 ## Main product navigation
 1. Academy (LMS)
@@ -23,7 +25,7 @@ A modular research and decision-support platform for Indian equities and mutual 
 Company detail, fundamental research, technical analysis and mutual-fund analysis support these main areas.
 
 ## Current status
-Planning/discovery only. No application implementation has been approved or completed. Data providers, exchange coverage and final technology stack remain open decisions. See the checkpoint before starting work.
+Phase 0 (`A1`–`A3`) complete; Phase 1 modular monolith skeleton (`B1` / `SIP-17`) in progress (`backend/` + `frontend/`). See [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md), and [CHECKPOINT.md](docs/planning/CHECKPOINT.md) before starting work.
 
 ## Working agreement
 Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`); GitHub is the source of truth for code, branches, commits, pull requests, and CI; and this repository holds canonical product, architecture, and governance documentation. Preserve requirements labelled **Agreed**, and do not treat **Proposed** or **Open Decision** items as settled. Every task must satisfy acceptance criteria, automated tests, and independent/product-owner review before it is marked `Done`.

@@ -1,0 +1,35 @@
+"""Domain-level error hierarchy preserving fail-closed financial and security guarantees."""
+
+
+class DomainError(Exception):
+    """Base exception for all domain boundary failures."""
+
+    code: str = "domain_error"
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class ValidationError(DomainError):
+    """Raised when input values violate domain type or boundary rules."""
+
+    code = "validation_error"
+
+
+class AuthorizationError(DomainError):
+    """Raised when access to a protected or user-owned record is denied."""
+
+    code = "authorization_error"
+
+
+class ProvenanceError(DomainError):
+    """Raised when required source, timestamp, or licence metadata is missing or invalid."""
+
+    code = "provenance_error"
+
+
+class MixedFreshnessTierError(ProvenanceError):
+    """Raised when EOD, delayed intraday, live, or synthetic series are silently combined."""
+
+    code = "mixed_freshness_tier"
