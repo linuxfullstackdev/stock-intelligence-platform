@@ -1,10 +1,32 @@
-"""Accounts, RBAC, and operational audit public contracts (Phase 1 B4 & Phase 10 M1)."""
+"""Accounts, RBAC, and profile public contracts (Phase 1 B4 & Phase 10 M1)."""
 
+import re
 from enum import StrEnum
-from typing import Protocol
+from typing import Annotated, Literal, Protocol
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+from sip_platform.shared_finance.provenance import StatementBasis
+
+_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _normalize_and_validate_email(raw: str) -> str:
+    cleaned = raw.strip().lower()
+    if len(cleaned) > 320 or not _EMAIL_PATTERN.match(cleaned):
+        raise ValueError("Invalid email address format.")
+    return cleaned
+
+
+def _validate_password_policy(raw: str) -> str:
+    if len(raw) < 12 or len(raw) > 128 or not raw.strip():
+        raise ValueError("Password must be 12 to 128 characters and non-whitespace.")
+    return raw
+
+
+EmailAddress = Annotated[str, AfterValidator(_normalize_and_validate_email)]
+StrongPassword = Annotated[str, AfterValidator(_validate_password_policy)]
 
 
 class UserRole(StrEnum):
@@ -24,6 +46,91 @@ class UserPrincipalContract(BaseModel):
     user_id: UUID
     roles: tuple[UserRole, ...]
     is_active: bool = True
+
+
+class UserProfileResponse(BaseModel):
+    """Public/self profile DTO omitting password_hash and internal credentials."""
+
+    model_config = ConfigDict(frozen=True)
+
+    user_id: UUID
+    email: str
+    display_name: str
+    roles: tuple[UserRole, ...]
+    is_active: bool
+    preferred_exchange: str
+    default_statement_basis: StatementBasis
+    ai_private_data_opt_in: bool
+    display_timezone: str
+    created_at_ist: str
+    updated_at_ist: str
+
+
+class RegisterRequest(BaseModel):
+    """Registration payload rejecting unexpected role/admin mass-assignment fields."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    email: EmailAddress
+    display_name: str = Field(min_length=1, max_length=120)
+    password: StrongPassword
+
+
+class LoginRequest(BaseModel):
+    """Email/password authentication payload."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    email: EmailAddress
+    password: str = Field(min_length=1, max_length=128)
+
+
+class RefreshRequest(BaseModel):
+    """Refresh-token rotation or logout revocation request."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    refresh_token: str = Field(min_length=16, max_length=512)
+
+
+class TokenPairResponse(BaseModel):
+    """Issued access and refresh tokens (access JWT + rotatable opaque refresh token)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    access_token: str
+    refresh_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in_seconds: int
+
+
+class AuthSessionResponse(BaseModel):
+    """Combined authenticated user profile and issued token pair."""
+
+    model_config = ConfigDict(frozen=True)
+
+    user: UserProfileResponse
+    tokens: TokenPairResponse
+
+
+class ProfileUpdateRequest(BaseModel):
+    """Self-service profile preferences update (cannot alter roles or active status)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    display_name: str | None = Field(default=None, min_length=1, max_length=120)
+    preferred_exchange: Literal["NSE"] | None = None
+    default_statement_basis: StatementBasis | None = None
+    ai_private_data_opt_in: bool | None = None
+
+
+class AdminUserUpdateRequest(BaseModel):
+    """Admin-only role and activation management payload."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    roles: tuple[UserRole, ...] | None = Field(default=None, min_length=1)
+    is_active: bool | None = None
 
 
 class AccountsOpsPort(Protocol):

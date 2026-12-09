@@ -14,11 +14,11 @@
 
 ## Current project snapshot
 
-- **Overall state:** Phase 1 CI, linting, and test framework (`B3` / `SIP-19`) in progress; Phase 0, `B1`, and `B2` completed.
+- **Overall state:** Phase 1 auth, RBAC, and profile (`B4` / `SIP-20`) in progress; Phase 0 (`A1`–`A3`) and `B1`–`B3` completed.
 - **Current phase:** Phase 1 — Platform foundation and instrument master.
 - **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
-- **Completed tasks (Jira `Done`):** 5 (`A3` / `SIP-16`, PR #51 `33b5497`; `A1` / `SIP-14`, PR #52 `9f15715`; `A2` / `SIP-15`, PR #53 `4b34741`; `B1` / `SIP-17`, PR #54 `2172f7b`; `B2` / `SIP-18` local dev environment, PR #55 merged `10db7b6`).
-- **In progress (Jira `In Progress`):** `B3` (`SIP-19` — CI, linting and test framework, depends on `A3, B1`; added `.github/workflows/ci.yml` for backend `ruff`/`mypy`/`pytest`/`pip-audit`, frontend `tsc`/`vitest`/`vite build`/`npm audit`, Docker Compose check, `scripts/validate_repo.py`, and lint/typing fixes).
+- **Completed tasks (Jira `Done`):** 6 (`A3` / `SIP-16`, PR #51 `33b5497`; `A1` / `SIP-14`, PR #52 `9f15715`; `A2` / `SIP-15`, PR #53 `4b34741`; `B1` / `SIP-17`, PR #54 `2172f7b`; `B2` / `SIP-18` local dev environment, PR #55 `10db7b6`; `B3` / `SIP-19` CI, linting and test framework, PR #56 `161661a`).
+- **In progress (Jira `In Progress`):** `B4` (`SIP-20` — Authentication, authorization and profile, depends on `B1, B2, B3`; added Argon2id + PyJWT `HS256` auth, SQLAlchemy `UserModel`/`RefreshTokenModel` with single-use rotation, least-privilege RBAC dependencies, personal-first bootstrap registration, `/me` profile endpoints, Alembic migration `20261207_0001`, frontend TS contracts, and unit tests).
 - **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
 - **Phase 0 → Phase 1 readiness:** Phase 0 (`A1`–`A3`) is complete in Jira. Live market-data vendor accounts/T&Cs (`C2`) and public-SaaS legal sign-off (`M4`) remain tracked as external downstream gates in [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md).
 
@@ -27,7 +27,7 @@
 | Phase | Name | Status | Planned exit evidence |
 |---:|---|---|---|
 | 0 | Product discovery and repository governance | Done | Approved MVP scope (`A1`), initial ADRs & test strategy (`A2`), repo workflow (`A3`) |
-| 1 | Platform foundation and instrument master | In Progress | Reproducible dev setup, CI checks and validated instrument master (`B1`–`B2` Done; `B3` in review) |
+| 1 | Platform foundation and instrument master | In Progress | Reproducible dev setup, CI checks and validated instrument master (`B1`–`B3` Done; `B4` in progress) |
 | 2 | Market data and fundamentals | To Do | Approved data source, ingestion, quality report and formula validation |
 | 3 | Stock Screener MVP | To Do | Working screener API/UI, explainable filters, saved screens and known-answer tests |
 | 4 | Technical analysis and research views | To Do | Validated indicators, charts and company research views |
@@ -47,8 +47,8 @@
 | A2 | SIP-15 | Architecture decision records | 0 | P0 | Done | A1 (`SIP-14`; PR #53 merged `4b34741`) |
 | B1 | SIP-17 | Architecture and domain module skeleton | 1 | P0 | Done | A1–A3; PR #54 merged `2172f7b` |
 | B2 | SIP-18 | Local development environment | 1 | P0 | Done | `A2, B1`; PR #55 merged `10db7b6` |
-| B3 | SIP-19 | CI, linting and test framework | 1 | P0 | In Progress | `A3, B1`; `.github/workflows/ci.yml`, `validate_repo.py`, lint/type fixes awaiting review |
-| B4 | SIP-20 | Authentication, authorization and profile | 1 | P1 | To Do | `B1, B2, B3` |
+| B3 | SIP-19 | CI, linting and test framework | 1 | P0 | Done | `A3, B1`; PR #56 merged `161661a` |
+| B4 | SIP-20 | Authentication, authorization and profile | 1 | P1 | In Progress | `B1, B2, B3`; JWT + Argon2id auth, RBAC, `/me` profile, Alembic `20261207_0001` |
 | C1–C5 | SIP-21–SIP-25 | Instrument and market-data platform | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
@@ -98,3 +98,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-06 | `SIP-17` (B1): Owner marked `A2` (`SIP-15`) `Done` in Jira (`PR #53` merged `4b34741`) and moved `B1` (`SIP-17`) to `In Progress`; scaffolded 12-domain FastAPI modular monolith (`backend/`), React/Vite/TypeScript skeleton (`frontend/`), [DOMAIN_BOUNDARIES.md](../architecture/DOMAIN_BOUNDARIES.md), and automated boundary/finance/API tests (awaiting `B1` PR review). |
 | 2026-12-07 | `SIP-18` (B2): Owner marked `B1` (`SIP-17`) `Done` in Jira (`PR #54` merged `2172f7b`) and moved `B2` (`SIP-18`) to `In Progress`; added `docker-compose.yml` (`TimescaleDB`, `Redis/Celery`, capped `Elasticsearch`, `backend`, `frontend`), `.env.example`, `/health/ready`, `Makefile`, [LOCAL_DEV_SETUP.md](../operations/LOCAL_DEV_SETUP.md), and readiness tests. |
 | 2026-12-07 | `SIP-19` (B3): Owner marked `B2` (`SIP-18`) `Done` in Jira (`PR #55` merged `10db7b6`) and moved `B3` (`SIP-19`) to `In Progress`; added [ci.yml](../../.github/workflows/ci.yml), [validate_repo.py](../../scripts/validate_repo.py), `registry.test.ts`, `Makefile` CI targets, and backend `ruff`/`mypy` compliance cleanups. |
+| 2026-12-07 | `SIP-20` (B4): Owner marked `B3` (`SIP-19`) `Done` in Jira (`PR #56` merged `161661a`) and moved `B4` (`SIP-20`) to `In Progress`; implemented Argon2id + PyJWT `HS256` auth, SQLAlchemy `users`/`refresh_tokens` + Alembic migration `20261207_0001`, least-privilege RBAC, `/auth/*`, `/me`, `/admin/users*`, frontend contracts, and unit tests. |
