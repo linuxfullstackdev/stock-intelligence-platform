@@ -1,11 +1,10 @@
 """Accounts & Operations FastAPI router: auth, RBAC, and profile endpoints (SIP-20 / B4)."""
 
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, Response, status
-from sqlalchemy.orm import Session
 
-from sip_platform.core.config import Settings
 from sip_platform.domains._base import build_domain_status_router
 from sip_platform.domains.accounts_ops.contracts import (
     AdminUserUpdateRequest,
@@ -20,15 +19,16 @@ from sip_platform.domains.accounts_ops.contracts import (
     UserRole,
 )
 from sip_platform.domains.accounts_ops.dependencies import (
-    get_current_principal,
-    get_db_session,
-    get_runtime_settings,
+    CurrentPrincipalDep,
+    DbSessionDep,
+    RuntimeSettingsDep,
     require_roles,
 )
 from sip_platform.domains.accounts_ops.service import AccountsOpsService
 
 _SERVICE = AccountsOpsService()
 router = build_domain_status_router("accounts_ops", AccountsOpsService)
+AdminPrincipalDep = Annotated[UserPrincipalContract, Depends(require_roles(UserRole.ADMIN))]
 
 
 @router.post(
@@ -39,8 +39,8 @@ router = build_domain_status_router("accounts_ops", AccountsOpsService)
 )
 def register(
     payload: RegisterRequest,
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> AuthSessionResponse:
     """Register bootstrap owner or least-privilege user when public registration is enabled."""
     return _SERVICE.register_user(session, payload, settings)
@@ -53,8 +53,8 @@ def register(
 )
 def login(
     payload: LoginRequest,
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> AuthSessionResponse:
     """Authenticate email/password credentials and return JWT + refresh token pair."""
     return _SERVICE.login(session, payload, settings)
@@ -67,8 +67,8 @@ def login(
 )
 def refresh_tokens(
     payload: RefreshRequest,
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> TokenPairResponse:
     """Rotate refresh token cleanly (rejects expired or already-used tokens)."""
     return _SERVICE.refresh_session(session, payload.refresh_token, settings)
@@ -81,7 +81,7 @@ def refresh_tokens(
 )
 def logout(
     payload: RefreshRequest,
-    session: Session = Depends(get_db_session),
+    session: DbSessionDep,
 ) -> Response:
     """Revoke submitted refresh token."""
     _SERVICE.logout(session, payload.refresh_token)
@@ -94,9 +94,9 @@ def logout(
     operation_id="accounts_get_me",
 )
 def get_my_profile(
-    principal: UserPrincipalContract = Depends(get_current_principal),
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    principal: CurrentPrincipalDep,
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> UserProfileResponse:
     """Return authenticated user profile."""
     return _SERVICE.get_profile(session, principal.user_id, settings)
@@ -109,9 +109,9 @@ def get_my_profile(
 )
 def update_my_profile(
     payload: ProfileUpdateRequest,
-    principal: UserPrincipalContract = Depends(get_current_principal),
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    principal: CurrentPrincipalDep,
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> UserProfileResponse:
     """Update authenticated user's display name and preferences."""
     return _SERVICE.update_profile(session, principal.user_id, payload, settings)
@@ -123,9 +123,9 @@ def update_my_profile(
     operation_id="accounts_admin_list_users",
 )
 def admin_list_users(
-    _admin: UserPrincipalContract = Depends(require_roles(UserRole.ADMIN)),
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    _admin: AdminPrincipalDep,
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> list[UserProfileResponse]:
     """List all user accounts (admin role required)."""
     return list(_SERVICE.list_users(session, settings))
@@ -139,9 +139,9 @@ def admin_list_users(
 def admin_update_user(
     user_id: UUID,
     payload: AdminUserUpdateRequest,
-    admin: UserPrincipalContract = Depends(require_roles(UserRole.ADMIN)),
-    session: Session = Depends(get_db_session),
-    settings: Settings = Depends(get_runtime_settings),
+    admin: AdminPrincipalDep,
+    session: DbSessionDep,
+    settings: RuntimeSettingsDep,
 ) -> UserProfileResponse:
     """Update user roles or active flag (admin role required)."""
     return _SERVICE.admin_update_user(

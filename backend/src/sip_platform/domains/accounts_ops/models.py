@@ -1,5 +1,7 @@
 """SQLAlchemy 2.0 persistence models for user accounts, profiles, and refresh tokens (B4)."""
 
+from __future__ import annotations
+
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -36,7 +38,7 @@ class UserModel(Base):
         DateTime(timezone=True), nullable=False, default=_utc_now, onupdate=_utc_now
     )
 
-    refresh_tokens: Mapped[list["RefreshTokenModel"]] = relationship(
+    refresh_tokens: Mapped[list[RefreshTokenModel]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
 
