@@ -1,5 +1,7 @@
 """Tests for local dev config, /health/ready states, and secret hygiene (SIP-18 / B2)."""
 
+import importlib
+import importlib.util
 import pathlib
 import unittest
 
@@ -158,6 +160,20 @@ class TestLocalDevArtifacts(unittest.TestCase):
         # Verify BYOK keys are blank placeholders in .env.example
         for secret_prefix in ("sk-", "AIza", "ghp_", "ATATT"):
             self.assertNotIn(secret_prefix, env_example)
+
+    def test_backend_image_includes_alembic_and_celery_packaging(self) -> None:
+        pyproject = (REPO_ROOT / "backend" / "pyproject.toml").read_text(encoding="utf-8")
+        dockerfile = (REPO_ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
+        makefile = (REPO_ROOT / "Makefile").read_text(encoding="utf-8")
+
+        self.assertIn("packaging>=", pyproject)
+        self.assertIn("alembic.ini", dockerfile)
+        self.assertIn("COPY migrations /app/migrations", dockerfile)
+        self.assertIn("migrate:", makefile)
+
+        if importlib.util.find_spec("kombu") is not None:
+            redis_transport = importlib.import_module("kombu.transport.redis")
+            self.assertIsNotNone(redis_transport)
 
 
 if __name__ == "__main__":

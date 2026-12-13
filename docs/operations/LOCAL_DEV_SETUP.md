@@ -25,6 +25,9 @@ make compose-config
 
 # 3. Build and start Postgres+TimescaleDB, Redis, Elasticsearch, FastAPI, Celery worker/beat, and Vite frontend
 make up
+
+# 4. Once postgres and backend are running (check `make ps`), apply database migrations
+make migrate
 ```
 
 What starts inside `docker-compose.yml`:
@@ -69,3 +72,16 @@ make test-backend
 ```
 
 For native frontend development on host (`Node 22+`), see [frontend/README.md](../../frontend/README.md).
+
+---
+
+## 5. Troubleshooting Port Conflicts
+
+If another local service already uses PostgreSQL port `5432` or Elasticsearch port `9200` on your laptop, override only the host-mapped ports in your gitignored `.env` (containers inside Compose continue talking over `postgres:5432` and `elasticsearch:9200`):
+
+```dotenv
+POSTGRES_PORT=5433
+ES_PORT=9201
+```
+
+Then run `make up` and `make migrate` again.
