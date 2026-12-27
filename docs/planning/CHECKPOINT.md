@@ -1,6 +1,6 @@
 # Project Checkpoint — Stock Intelligence Platform
 
-**Last updated:** 7 December 2026  
+**Last updated:** 2026-12-27  
 **Repository:** https://github.com/linuxfullstackdev/stock-intelligence-platform  
 **Jira project:** https://linuxfullstackdev.atlassian.net/jira/software/projects/SIP/boards  
 **Canonical scope:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md)  
@@ -27,7 +27,7 @@
 | Phase | Name | Status | Planned exit evidence |
 |---:|---|---|---|
 | 0 | Product discovery and repository governance | Done | Approved MVP scope (`A1`), initial ADRs & test strategy (`A2`), repo workflow (`A3`) |
-| 1 | Platform foundation and instrument master | Done | Reproducible dev setup, CI checks, and auth/RBAC foundation (`B1`–`B4` Done) |
+| 1 | Platform foundation | Done | Reproducible dev setup, CI checks, and auth/RBAC foundation (`B1`–`B4` Done) |
 | 2 | Market data and fundamentals | In Progress | Instrument master (`C1` in progress), approved sources, ingestion, and formulas |
 | 3 | Stock Screener MVP | To Do | Working screener API/UI, explainable filters, saved screens and known-answer tests |
 | 4 | Technical analysis and research views | To Do | Validated indicators, charts and company research views |
@@ -71,6 +71,11 @@ The canonical 14-item decision register is maintained in [OPEN_DECISIONS.md](../
 - **Phase 0 ADRs (`SIP-15` / `A2` Done):** `ADR-001`–`ADR-004` establish product model (`#11`), NSE-first scope (`#1`), EOD + 15-min delayed intraday (`#4`), historical depth (`#7`), application & charting stack (`#5`, `#8`), TimescaleDB + Celery/Redis + Elasticsearch VPS memory budget (`#5`, `#12`), financial/MF/Portfolio conventions (`#6`, `#9`), AI BYOK/privacy (`#10`), and Academy media (`#13`).
 - **External execution gates remaining post-`A2`:** Confirmed vendor accounts/T&Cs in `C2` (`#2`, `#3`), formula/indicator fixture validation in `D2`/`F2`, numeric AI eval thresholds in `J4`, and formal SEBI/DPDP legal sign-off (`#14`) before any multi-user public launch (`M4`).
 
+## Follow-up work without a Jira issue yet
+
+- **Auth hardening:** login rate limits and audit logs. Required before any deployment outside the owner's machine (`MASTER_BLUEPRINT.md` Sec 2.5).
+- **Frontend stack:** add Tailwind CSS, shadcn/ui, TanStack Router and OpenAPI type generation in CI. Required before the screener UI (`E3`, `ADR-002`).
+
 ## Issue tracking policy
 
 Jira (`SIP`) is the canonical task-management system. Do not create new tasks or maintain a second task board in GitHub Issues. Historical GitHub Issues (`#1`–`#49`, with `#20` closed as duplicate of `#19` / `E4`) remain linked in [TASK_TRACKER.csv](TASK_TRACKER.csv) and Jira descriptions for traceability only.
@@ -101,3 +106,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-07 | `SIP-19` (B3): Owner marked `B2` (`SIP-18`) `Done` in Jira (`PR #55` merged `10db7b6`) and moved `B3` (`SIP-19`) to `In Progress`; added [ci.yml](../../.github/workflows/ci.yml), [validate_repo.py](../../scripts/validate_repo.py), `registry.test.ts`, `Makefile` CI targets, and backend `ruff`/`mypy` compliance cleanups. |
 | 2026-12-07 | `SIP-20` (B4): Owner marked `B3` (`SIP-19`) `Done` in Jira (`PR #56` merged `161661a`) and moved `B4` (`SIP-20`) to `In Progress`; implemented Argon2id + PyJWT `HS256` auth, SQLAlchemy `users`/`refresh_tokens` + Alembic migration `20261207_0001`, least-privilege RBAC, `/auth/*`, `/me`, `/admin/users*`, frontend contracts, and unit tests. |
 | 2026-12-10 | `SIP-18` (B2 hotfix): Owner merged `PR #57` (`565ed93`), marked `B4` (`SIP-20`) `Done` and `C1` (`SIP-21`) `In Progress` in Jira; added missing `packaging>=24.0` runtime dep for Celery Redis transport, copied `alembic.ini` + `migrations/` in `backend/Dockerfile`, added `make migrate` + port-conflict troubleshooting docs, and updated `validate_repo.py` to ignore untracked `.gitignore`d `.env` files locally while catching committed `.env` files. |
+| 2026-12-27 | Owner confirmed `ADR-001`–`ADR-004` as approved; aligned blueprint, roadmap and README with them (MVP data and metrics, `C1` in Phase 2, two-level AI consent); added the CI format check, `CLAUDE.md`, and two follow-up items. |

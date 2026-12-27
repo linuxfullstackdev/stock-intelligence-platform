@@ -49,9 +49,7 @@ DOMAIN_REGISTRY: tuple[DomainDescriptor, ...] = (
         phase=2,
         data_layers=(DataLayer.RAW_OBSERVATION, DataLayer.NORMALIZED),
         has_external_adapters=True,
-        summary=(
-            "Licensed provider adapters, source registry, EOD/15m bars, and CA adjustments."
-        ),
+        summary=("Licensed provider adapters, source registry, EOD/15m bars, and CA adjustments."),
     ),
     DomainDescriptor(
         key="fundamentals",

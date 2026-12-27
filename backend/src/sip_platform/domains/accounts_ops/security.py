@@ -25,9 +25,7 @@ def _require_jwt_secret(settings: Settings) -> str:
         raise AuthenticationError("SIP_JWT_SECRET_KEY is not configured.")
     secret = settings.jwt_secret_key.get_secret_value()
     if len(secret.encode("utf-8")) < MIN_JWT_SECRET_BYTES:
-        raise ValidationError(
-            f"SIP_JWT_SECRET_KEY must be at least {MIN_JWT_SECRET_BYTES} bytes."
-        )
+        raise ValidationError(f"SIP_JWT_SECRET_KEY must be at least {MIN_JWT_SECRET_BYTES} bytes.")
     return secret
 
 

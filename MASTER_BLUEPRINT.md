@@ -111,9 +111,9 @@ Core entities (proposed logical model): User, Role, Permission, Portfolio, Accou
 
 Separate master/reference data, raw provider observations, normalized data, derived metrics and user-owned records. Use stable IDs and temporal/version metadata. Time-series storage strategy is an ADR. Preserve raw provenance and make ingestion idempotent. Formula registry includes name, version, expression/implementation, inputs, units, period, adjustment basis, null behavior, source and tests.
 
-## 5. Technical architecture — proposed baseline
+## 5. Technical architecture — approved baseline
 
-No stack is approved yet. Candidate direction for evaluation: Python backend (Django + DRF or FastAPI; choose by ADR), PostgreSQL as transactional source of truth, optional time-series extension/partitioning after measurement, Redis for cache/queues where justified, background workers for ingestion/calculation, modern TypeScript frontend, Elasticsearch/OpenSearch for Academy search only when justified, object storage for attachments, containerized local development and CI.
+The approved stack is recorded in ADR-002 and ADR-003: Python 3.12 with FastAPI, SQLAlchemy 2.0 and Alembic; PostgreSQL 16 with TimescaleDB; Redis and Celery; Elasticsearch 8 for Academy search with a PostgreSQL fallback; and a React, Vite and TypeScript frontend. Local development and CI are containerized.
 
 Architecture principles:
 - Start with a modular monolith and explicit domain boundaries; do not introduce microservices prematurely.
@@ -130,8 +130,8 @@ Environments: local development, CI/test, staging and production. Production dep
 ## 6. Delivery roadmap and phase gates
 
 **Phase 0 — Discovery/governance:** approve MVP scope, requirements matrix, open decisions, initial ADRs, data-provider feasibility, repo workflow and test strategy.  
-**Phase 1 — Foundation/instrument master:** project skeleton, reproducible setup, CI, auth/profile design, instrument identity and tests.  
-**Phase 2 — Market data/fundamentals:** provider adapter, licensed ingestion, corporate actions, freshness/quality, statements and formula registry.  
+**Phase 1 — Foundation:** project skeleton, reproducible setup, CI, auth/profile and tests.  
+**Phase 2 — Market data/fundamentals:** instrument master, provider adapter, licensed ingestion, corporate actions, freshness/quality, statements and formula registry.  
 **Phase 3 — Stock Screener MVP:** typed filter schema, safe query compiler, API, UI/results, templates/saved screens and known-answer tests.  
 **Phase 4 — Technical/research views:** company detail, indicator library, charts, signal/rule builder and sourced company research.  
 **Phase 5 — Mutual Funds:** scheme master, NAV ingestion, filters, return analytics and comparison.  
@@ -143,11 +143,11 @@ Environments: local development, CI/test, staging and production. Production dep
 
 No phase gate passes without evidence. See ROADMAP.md and CHECKPOINT.md.
 
-## 7. MVP recommendation
+## 7. MVP scope
 
-Recommended first release: instrument master and approved EOD market data; limited verified fundamental metrics; value/quality and swing-momentum templates; custom filters; explainable results table; saved screens; company detail with chart/core financials/freshness; watchlists; authentication, admin data-health view and CI.
+First release (approved in ADR-001): instrument master; approved EOD and 15-minute delayed market data, never mixed; the 25+ verified fundamental metric suite; value/quality and swing-momentum templates; custom filters; explainable results table; saved screens; company detail with chart/core financials/freshness; watchlists; authentication, admin data-health view and CI.
 
-Defer live/intraday screening until licensed feed feasibility and cost are approved. Mutual funds, portfolio, Trading Lab, AI Research, Academy and Trade Journal remain committed product scope for subsequent releases, not deleted features.
+Defer real-time/live feeds until licensed feed feasibility and cost are approved. The delayed feed still needs an approved vendor (C2). Mutual funds, portfolio, Trading Lab, AI Research, Academy and Trade Journal remain committed product scope for subsequent releases, not deleted features.
 
 MVP acceptance: licence confirmed; instrument master reconciled; historical EOD loaded; freshness/gaps visible; formulas reviewed and tested; unsafe filters rejected; results reproducible; stale/missing data not treated as zero/current; user data isolated; CI and backup/restore path verified.
 
@@ -174,7 +174,7 @@ Do not assume Jio/Gemini bundles include Claude Code, unlimited agents, API toke
 
 ## 9. Open decisions
 
-Resolve and record in OPEN_DECISIONS.md and ADRs:
+Original list. Current answers and remaining gates are in OPEN_DECISIONS.md and the approved ADRs:
 1. NSE only vs NSE+BSE.
 2. Data vendors/licences for prices, intraday, corporate actions, fundamentals, funds, announcements and news.
 3. Live/delayed/EOD promise by module.

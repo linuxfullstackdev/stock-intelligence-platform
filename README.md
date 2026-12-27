@@ -26,7 +26,7 @@ A modular research and decision-support platform for Indian equities and mutual 
 Company detail, fundamental research, technical analysis and mutual-fund analysis support these main areas.
 
 ## Current status
-Phase 0 (`A1`–`A3`) and Phase 1 skeleton (`B1` / `SIP-17`) complete; Phase 1 local environment (`B2` / `SIP-18`) in progress (`docker-compose.yml`, `.env.example`, `/health/ready`). See [LOCAL_DEV_SETUP.md](docs/operations/LOCAL_DEV_SETUP.md), [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md), and [CHECKPOINT.md](docs/planning/CHECKPOINT.md) before starting work.
+Phase 0 (`A1`–`A3`) and Phase 1 (`B1`–`B4`: skeleton, local environment, CI, authentication) are complete. Phase 2 has started with the instrument master (`C1` / `SIP-21`). See [LOCAL_DEV_SETUP.md](docs/operations/LOCAL_DEV_SETUP.md), [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md), and [CHECKPOINT.md](docs/planning/CHECKPOINT.md) before starting work.
 
 ## Working agreement
 Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`); GitHub is the source of truth for code, branches, commits, pull requests, and CI; and this repository holds canonical product, architecture, and governance documentation. Preserve requirements labelled **Agreed**, and do not treat **Proposed** or **Open Decision** items as settled. Every task must satisfy acceptance criteria, automated tests, and independent/product-owner review before it is marked `Done`.

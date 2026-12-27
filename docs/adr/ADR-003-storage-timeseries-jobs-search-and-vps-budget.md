@@ -1,6 +1,6 @@
 # ADR-003: Storage, TimescaleDB, Celery/Redis, Elasticsearch & VPS Budget
 
-- **Status:** Proposed for Owner Approval (`2026-12-03` alignment review input; pending [SIP-15](https://linuxfullstackdev.atlassian.net/browse/SIP-15) PR acceptance)
+- **Status:** Approved by product owner (confirmed 2026-12-27; drafted 2026-12-03 under SIP-15, PR #53)
 - **Date:** 2026-12-03
 - **Addresses:** [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md) `#5`, `#7`, `#12`; [REQUIREMENTS_MATRIX.md](../planning/REQUIREMENTS_MATRIX.md) `REQ-067`, `REQ-076`, `REQ-077`, `REQ-084`, `REQ-096`
 - **Gates Tasks:** `B1`, `B2`, `C3`, `E2`, `K3`, `M1`, `M2`, `M4`

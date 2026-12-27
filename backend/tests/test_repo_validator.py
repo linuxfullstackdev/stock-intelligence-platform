@@ -31,8 +31,7 @@ class TestRepoValidator(unittest.TestCase):
             fake_token = "ghp_" + "1234567890abcdefghij123456"
             (root / "leak.txt").write_text(f"token={fake_token}\n", encoding="utf-8")
             (root / "docs" / "planning" / "TASK_TRACKER.csv").write_text(
-                "Task ID,Jira Key,Status,Dependencies / Gate\n"
-                "A3,SIP-16,Blocked,None\n",
+                "Task ID,Jira Key,Status,Dependencies / Gate\nA3,SIP-16,Blocked,None\n",
                 encoding="utf-8",
             )
 

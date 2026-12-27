@@ -121,9 +121,7 @@ class TestDomainBoundaries(unittest.TestCase):
             "from sip_platform.domains.instruments.contracts import InstrumentContract\n"
         )
         self.assertTrue(
-            _find_boundary_violations(
-                "sip_platform.shared_finance.decimals", illegal_upward_import
-            )
+            _find_boundary_violations("sip_platform.shared_finance.decimals", illegal_upward_import)
         )
 
         allowed_contract_import = (

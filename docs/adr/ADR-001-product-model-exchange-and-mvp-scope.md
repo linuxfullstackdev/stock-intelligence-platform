@@ -1,6 +1,6 @@
 # ADR-001: Product Model, Exchange Universe, Freshness & MVP Scope
 
-- **Status:** Proposed for Owner Approval (`2026-12-03` alignment review input; pending [SIP-15](https://linuxfullstackdev.atlassian.net/browse/SIP-15) PR acceptance)
+- **Status:** Approved by product owner (confirmed 2026-12-27; drafted 2026-12-03 under SIP-15, PR #53)
 - **Date:** 2026-12-03
 - **Addresses:** [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md) `#1`, `#4`, `#7`, `#11`; [REQUIREMENTS_MATRIX.md](../planning/REQUIREMENTS_MATRIX.md) `REQ-008`, `REQ-030`, `REQ-041`, `REQ-058`, `REQ-059`, `REQ-078`, `REQ-079`, `REQ-100`, `REQ-103`
 - **Gates Tasks:** `B4`, `C1`, `C2`, `C3`, `D2`, `E1`–`E4`, `F1`–`F3`, `H1`–`H3`, `I2`, `L1`, `M3`, `M4`

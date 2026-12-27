@@ -153,9 +153,7 @@ def main() -> int:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
 
-    print(
-        "REPO VALIDATION PASSED: JSON configs, Markdown links, TASK_TRACKER.csv, secret scan ok."
-    )
+    print("REPO VALIDATION PASSED: JSON configs, Markdown links, TASK_TRACKER.csv, secret scan ok.")
     return 0
 
 
