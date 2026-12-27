@@ -16,7 +16,7 @@
 
 - **Overall state:** Phase 1 (`B1`–`B4`) completed; Phase 2 (`C1` / `SIP-21`) in progress, with Docker dev packaging/validation hotfix (`SIP-18`) merged in PR #58 (`f9cdd1e`).
 - **Current phase:** Phase 2 — Market data and fundamentals (`C1` / `SIP-21` active).
-- **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
+- **Task inventory:** 50 tracked tasks (`SIP-14`–`SIP-61`, `SIP-63`, `SIP-64`) across 11 delivery phases.
 - **Completed tasks (Jira `Done`):** 7 (`A3` / `SIP-16`, PR #51 `33b5497`; `A1` / `SIP-14`, PR #52 `9f15715`; `A2` / `SIP-15`, PR #53 `4b34741`; `B1` / `SIP-17`, PR #54 `2172f7b`; `B2` / `SIP-18` local dev environment, PR #55 `10db7b6`; `B3` / `SIP-19` CI, linting and test framework, PR #56 `161661a`; `B4` / `SIP-20` auth, RBAC and profile, PR #57 `565ed93`).
 - **In progress (Jira `In Progress`):** `C1` (`SIP-21` — Instrument/security master, depends on `A1, A2`); parallel pre-work hotfix on `SIP-18` fixed Celery `packaging` dependency, Alembic copy in `backend/Dockerfile`, `make migrate`, and `.gitignore`-aware `.env` checks in `validate_repo.py`.
 - **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
@@ -49,10 +49,12 @@
 | B2 | SIP-18 | Local development environment | 1 | P0 | Done | `A2, B1`; PR #55 merged `10db7b6` |
 | B3 | SIP-19 | CI, linting and test framework | 1 | P0 | Done | `A3, B1`; PR #56 merged `161661a` |
 | B4 | SIP-20 | Authentication, authorization and profile | 1 | P1 | Done | `B1, B2, B3`; PR #57 merged `565ed93` |
+| B5 | SIP-63 | Auth hardening: login rate limits and audit logs | 1 | P1 | To Do | `B4`; required before any deployment outside the owner's machine |
 | C1 | SIP-21 | Instrument/security master | 2 | P0 | In Progress | `A1, A2`; queued next after Docker local-dev hotfix |
 | C2–C5 | SIP-22–SIP-25 | Market-data provider, ingestion, actions & quality | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
+| E6 | SIP-64 | Frontend stack: Tailwind, shadcn/ui, TanStack Router and generated API types | 3 | P2 | To Do | `B1, B3`; required before `E3` |
 | F1–F4 | SIP-34–SIP-37 | Company detail and technical analysis | 4 | P1/P2 | To Do | Market data, indicator definitions, charting (`ADR-002`) |
 | G1–G3 | SIP-38–SIP-40 | Mutual Fund Screener | 5 | P1/P2 | To Do | Fund data provider & `TRI` rules (`ADR-004`) |
 | H1–H3 | SIP-41–SIP-43 | Portfolio | 6 | P1/P2 | To Do | Auth, instrument and portfolio `FIFO`/CSV scope (`ADR-004`) |
@@ -62,7 +64,7 @@
 | L1–L2 | SIP-56–SIP-57 | Trade Journal | 9 | P2 | To Do | Auth and privacy |
 | M1–M4 | SIP-58–SIP-61 | Hardening and release | 10 | P0/P1 | To Do | Foundation, feature implementation & `#14` legal gate |
 
-[TASK_TRACKER.csv](TASK_TRACKER.csv) mirrors all 48 Jira tasks (`SIP-14`–`SIP-61`), owners, dependencies, and acceptance evidence. Jira remains the live source of truth for task status (`To Do`, `In Progress`, `Done`).
+[TASK_TRACKER.csv](TASK_TRACKER.csv) mirrors all 50 Jira tasks (`SIP-14`–`SIP-61`, `SIP-63`, `SIP-64`), owners, dependencies, and acceptance evidence. Jira remains the live source of truth for task status (`To Do`, `In Progress`, `Done`).
 
 ## Open decisions & ADR governance
 
@@ -71,10 +73,10 @@ The canonical 14-item decision register is maintained in [OPEN_DECISIONS.md](../
 - **Phase 0 ADRs (`SIP-15` / `A2` Done):** `ADR-001`–`ADR-004` establish product model (`#11`), NSE-first scope (`#1`), EOD + 15-min delayed intraday (`#4`), historical depth (`#7`), application & charting stack (`#5`, `#8`), TimescaleDB + Celery/Redis + Elasticsearch VPS memory budget (`#5`, `#12`), financial/MF/Portfolio conventions (`#6`, `#9`), AI BYOK/privacy (`#10`), and Academy media (`#13`).
 - **External execution gates remaining post-`A2`:** Confirmed vendor accounts/T&Cs in `C2` (`#2`, `#3`), formula/indicator fixture validation in `D2`/`F2`, numeric AI eval thresholds in `J4`, and formal SEBI/DPDP legal sign-off (`#14`) before any multi-user public launch (`M4`).
 
-## Follow-up work without a Jira issue yet
+## Follow-up work added after the initial plan
 
-- **Auth hardening:** login rate limits and audit logs. Required before any deployment outside the owner's machine (`MASTER_BLUEPRINT.md` Sec 2.5).
-- **Frontend stack:** add Tailwind CSS, shadcn/ui, TanStack Router and OpenAPI type generation in CI. Required before the screener UI (`E3`, `ADR-002`).
+- **Auth hardening (`B5` / `SIP-63`):** login rate limits and audit logs. Required before any deployment outside the owner's machine (`MASTER_BLUEPRINT.md` Sec 2.5).
+- **Frontend stack (`E6` / `SIP-64`):** add Tailwind CSS, shadcn/ui, TanStack Router and OpenAPI type generation in CI. Required before the screener UI (`E3`, `ADR-002`).
 
 ## Issue tracking policy
 
@@ -108,3 +110,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-10 | `SIP-18` (B2 hotfix): Owner merged `PR #57` (`565ed93`), marked `B4` (`SIP-20`) `Done` and `C1` (`SIP-21`) `In Progress` in Jira; added missing `packaging>=24.0` runtime dep for Celery Redis transport, copied `alembic.ini` + `migrations/` in `backend/Dockerfile`, added `make migrate` + port-conflict troubleshooting docs, and updated `validate_repo.py` to ignore untracked `.gitignore`d `.env` files locally while catching committed `.env` files. |
 | 2026-12-27 | Owner confirmed `ADR-001`–`ADR-004` as approved; aligned blueprint, roadmap and README with them (MVP data and metrics, `C1` in Phase 2, two-level AI consent); added the CI format check, `CLAUDE.md`, and two follow-up items. |
 | 2026-12-27 | Clarification: `PR #57` contains only `SIP-20`. The `SIP-18` hotfix described in the 2026-12-10 entry (`6af51a0`, `51ce98c`) was merged separately in `PR #58` (`f9cdd1e`). |
+| 2026-12-28 | Added `B5` (`SIP-63`) and `E6` (`SIP-64`) to Jira, the tracker and this file (50 tasks). Epic `SIP-2` renamed to "B — Platform foundation". |
