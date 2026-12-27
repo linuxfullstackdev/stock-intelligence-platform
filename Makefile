@@ -25,7 +25,7 @@ health:
 	curl -sf http://localhost:8000/health && echo "" && curl -s http://localhost:8000/health/ready && echo ""
 
 test-backend:
-	PYTHONPATH=backend/src python3 -m unittest discover -s backend/tests -v
+	cd backend && PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 validate-repo:
 	python3 scripts/validate_repo.py

@@ -1,18 +1,21 @@
 """FastAPI modular monolith skeleton, OpenAPI schema, and contract boundary tests."""
 
 import unittest
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
 from sip_platform.api.app import create_app
 from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer, get_domain_descriptor
 from sip_platform.domains.ai_research.service import AIResearchService
-from sip_platform.domains.instruments.service import InstrumentMasterService
 from sip_platform.domains.market_data.adapters.base import SyntheticFixtureAdapter
 from sip_platform.domains.market_data.contracts import PermittedUse
 from sip_platform.domains.portfolio.contracts import CostBasisMethod
 from sip_platform.domains.portfolio.service import PortfolioService
+from sip_platform.domains.technicals.service import TechnicalsService
 from sip_platform.shared_finance.provenance import FreshnessTier
+
+_ACTIVE_DOMAINS = {"accounts_ops", "instruments"}
 
 
 class TestApiSkeleton(unittest.TestCase):
@@ -46,7 +49,7 @@ class TestApiSkeleton(unittest.TestCase):
             self.assertEqual(resp.status_code, 200, msg=f"Failed domain status: {descriptor.key}")
             data = resp.json()
             self.assertEqual(data["domain"], descriptor.key)
-            expected_status = "active" if descriptor.key == "accounts_ops" else "skeleton"
+            expected_status = "active" if descriptor.key in _ACTIVE_DOMAINS else "skeleton"
             self.assertEqual(data["status"], expected_status)
 
         missing_resp = self.client.get("/api/v1/nonexistent_domain/status")
@@ -78,7 +81,7 @@ class TestApiSkeleton(unittest.TestCase):
         self.assertEqual(synthetic_meta.permitted_use, PermittedUse.SYNTHETIC_DEV)
 
         with self.assertRaises(NotImplementedError):
-            InstrumentMasterService().resolve_by_symbol("NSE", "RELIANCE")
+            TechnicalsService().compute_series(uuid4(), "sma", 20)
 
 
 if __name__ == "__main__":

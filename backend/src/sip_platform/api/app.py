@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
 
-from fastapi import APIRouter, FastAPI, Request, Response, status
+from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session, sessionmaker
@@ -22,9 +22,11 @@ from sip_platform.core.exceptions import (
 from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer
 from sip_platform.core.readiness import DependencyState, ReadinessReport, evaluate_readiness
 from sip_platform.domains.academy.router import router as academy_router
+from sip_platform.domains.accounts_ops.dependencies import get_current_principal
 from sip_platform.domains.accounts_ops.router import router as accounts_ops_router
 from sip_platform.domains.ai_research.router import router as ai_research_router
 from sip_platform.domains.fundamentals.router import router as fundamentals_router
+from sip_platform.domains.instruments.router import data_router as instruments_data_router
 from sip_platform.domains.instruments.router import router as instruments_router
 from sip_platform.domains.journal.router import router as journal_router
 from sip_platform.domains.market_data.router import router as market_data_router
@@ -162,6 +164,11 @@ def create_app(
 
     for domain_router in _DOMAIN_ROUTERS:
         api_router.include_router(domain_router)
+
+    api_router.include_router(
+        instruments_data_router,
+        dependencies=[Depends(get_current_principal)],
+    )
 
     application.include_router(api_router)
     return application

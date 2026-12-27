@@ -50,7 +50,7 @@
 | B3 | SIP-19 | CI, linting and test framework | 1 | P0 | Done | `A3, B1`; PR #56 merged `161661a` |
 | B4 | SIP-20 | Authentication, authorization and profile | 1 | P1 | Done | `B1, B2, B3`; PR #57 merged `565ed93` |
 | B5 | SIP-63 | Auth hardening: login rate limits and audit logs | 1 | P1 | To Do | `B4`; required before any deployment outside the owner's machine |
-| C1 | SIP-21 | Instrument/security master | 2 | P0 | In Progress | `A1, A2`; queued next after Docker local-dev hotfix |
+| C1 | SIP-21 | Instrument/security master | 2 | P0 | In Progress | `A1, A2`; built on `feature/SIP-21-instrument-master`, spec in `docs/tasks/instruments.md`; awaiting owner review |
 | C2–C5 | SIP-22–SIP-25 | Market-data provider, ingestion, actions & quality | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
@@ -111,3 +111,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-27 | Owner confirmed `ADR-001`–`ADR-004` as approved; aligned blueprint, roadmap and README with them (MVP data and metrics, `C1` in Phase 2, two-level AI consent); added the CI format check, `CLAUDE.md`, and two follow-up items. |
 | 2026-12-27 | Clarification: `PR #57` contains only `SIP-20`. The `SIP-18` hotfix described in the 2026-12-10 entry (`6af51a0`, `51ce98c`) was merged separately in `PR #58` (`f9cdd1e`). |
 | 2026-12-28 | Added `B5` (`SIP-63`) and `E6` (`SIP-64`) to Jira, the tracker and this file (50 tasks). Epic `SIP-2` renamed to "B — Platform foundation". |
+| 2026-12-28 | `C1` (`SIP-21`): added permanent instrument IDs, dated ISIN/name/listing history, snapshot reconciliation with conflict reporting, and signed-in lookup, search and history endpoints. Tested with synthetic data only; no vendor source is connected. |

@@ -1,13 +1,13 @@
 """FastAPI dependencies for fail-closed Bearer authentication and RBAC role checks."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session, sessionmaker
 
 from sip_platform.core.config import Settings
+from sip_platform.core.dependencies import DbSessionDep
 from sip_platform.core.exceptions import AuthenticationError, AuthorizationError
 from sip_platform.domains.accounts_ops.contracts import UserPrincipalContract, UserRole
 from sip_platform.domains.accounts_ops.service import AccountsOpsService
@@ -21,22 +21,6 @@ def get_runtime_settings(request: Request) -> Settings:
     return request.app.state.settings  # type: ignore[no-any-return]
 
 
-def get_db_session(request: Request) -> Iterator[Session]:
-    """Yield a scoped SQLAlchemy Session or fail closed (503) if database is unconfigured."""
-    factory: sessionmaker[Session] | None = getattr(request.app.state, "session_factory", None)
-    if factory is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Database session factory is not configured.",
-        )
-    session = factory()
-    try:
-        yield session
-    finally:
-        session.close()
-
-
-DbSessionDep = Annotated[Session, Depends(get_db_session)]
 RuntimeSettingsDep = Annotated[Settings, Depends(get_runtime_settings)]
 BearerCredentialsDep = Annotated[HTTPAuthorizationCredentials | None, Depends(_BEARER_SCHEME)]
 
