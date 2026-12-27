@@ -1,7 +1,6 @@
 """Tests for local dev config, /health/ready states, and secret hygiene (SIP-18 / B2)."""
 
 import importlib
-import importlib.util
 import pathlib
 import unittest
 
@@ -171,8 +170,12 @@ class TestLocalDevArtifacts(unittest.TestCase):
         self.assertIn("COPY migrations /app/migrations", dockerfile)
         self.assertIn("migrate:", makefile)
 
-        if importlib.util.find_spec("kombu") is not None:
+        try:
             redis_transport = importlib.import_module("kombu.transport.redis")
+        except ModuleNotFoundError as exc:
+            if exc.name != "kombu":
+                raise
+        else:
             self.assertIsNotNone(redis_transport)
 
 
