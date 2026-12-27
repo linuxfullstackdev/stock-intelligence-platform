@@ -14,7 +14,7 @@
 
 ## Current project snapshot
 
-- **Overall state:** Phase 1 (`B1`–`B4`) completed; Phase 2 (`C1` / `SIP-21`) in progress, with Docker dev packaging/validation hotfix (`SIP-18`) applied.
+- **Overall state:** Phase 1 (`B1`–`B4`) completed; Phase 2 (`C1` / `SIP-21`) in progress, with Docker dev packaging/validation hotfix (`SIP-18`) committed on `fix/SIP-18-docker-celery-alembic-env` but not yet merged to `main`.
 - **Current phase:** Phase 2 — Market data and fundamentals (`C1` / `SIP-21` active).
 - **Task inventory:** 48 tracked tasks (`SIP-14`–`SIP-61`) across 11 delivery phases.
 - **Completed tasks (Jira `Done`):** 7 (`A3` / `SIP-16`, PR #51 `33b5497`; `A1` / `SIP-14`, PR #52 `9f15715`; `A2` / `SIP-15`, PR #53 `4b34741`; `B1` / `SIP-17`, PR #54 `2172f7b`; `B2` / `SIP-18` local dev environment, PR #55 `10db7b6`; `B3` / `SIP-19` CI, linting and test framework, PR #56 `161661a`; `B4` / `SIP-20` auth, RBAC and profile, PR #57 `565ed93`).
@@ -107,3 +107,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-07 | `SIP-20` (B4): Owner marked `B3` (`SIP-19`) `Done` in Jira (`PR #56` merged `161661a`) and moved `B4` (`SIP-20`) to `In Progress`; implemented Argon2id + PyJWT `HS256` auth, SQLAlchemy `users`/`refresh_tokens` + Alembic migration `20261207_0001`, least-privilege RBAC, `/auth/*`, `/me`, `/admin/users*`, frontend contracts, and unit tests. |
 | 2026-12-10 | `SIP-18` (B2 hotfix): Owner merged `PR #57` (`565ed93`), marked `B4` (`SIP-20`) `Done` and `C1` (`SIP-21`) `In Progress` in Jira; added missing `packaging>=24.0` runtime dep for Celery Redis transport, copied `alembic.ini` + `migrations/` in `backend/Dockerfile`, added `make migrate` + port-conflict troubleshooting docs, and updated `validate_repo.py` to ignore untracked `.gitignore`d `.env` files locally while catching committed `.env` files. |
 | 2026-12-27 | Owner confirmed `ADR-001`–`ADR-004` as approved; aligned blueprint, roadmap and README with them (MVP data and metrics, `C1` in Phase 2, two-level AI consent); added the CI format check, `CLAUDE.md`, and two follow-up items. |
+| 2026-12-27 | Clarification: `PR #57` contains only `SIP-20`. The `SIP-18` hotfix described in the 2026-12-10 entry (`6af51a0`, `51ce98c`) is not in `main` yet. |

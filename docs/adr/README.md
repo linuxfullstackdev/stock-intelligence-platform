@@ -3,7 +3,7 @@
 **Jira task:** [SIP-15 — A2: Architecture decision records](https://linuxfullstackdev.atlassian.net/browse/SIP-15)  
 **Phase:** `0 — Product discovery and repository governance`  
 **Status:** `Done`; ADR-001 to ADR-004 approved by the product owner (confirmed 2026-12-27)  
-**Last updated:** 3 December 2026  
+**Last updated:** 27 December 2026  
 **Canonical scope & requirements:** [MASTER_BLUEPRINT.md](../../MASTER_BLUEPRINT.md), [REQUIREMENTS_MATRIX.md](../planning/REQUIREMENTS_MATRIX.md), [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md)
 
 ---

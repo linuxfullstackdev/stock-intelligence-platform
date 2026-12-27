@@ -17,10 +17,16 @@ You are the lead. Gemini is your junior developer. ChatGPT is the independent re
 5. Show me the result and wait for approval before committing.
 
 Independent review, before step 5, for schema, ingestion, authentication and financial formulas:
-- No ChatGPT CLI is installed. Give me a prompt to paste, with the spec, the diff and the
-  matching review prompt from `MASTER_BLUEPRINT.md` section 8. Leave out secrets and private data.
-- I bring back the findings. Fix them, then record findings and fixes in the PR.
-- Never call this a GitHub approval, and never say it happened before I return the findings.
+- Run `make validate-repo` first. If it fails, stop: it catches a tracked `.env` and known keys.
+- Then run ChatGPT through the Codex CLI on a copy without ignored files:
+   R=$(mktemp -d); git add -N .; git diff HEAD > $R/REVIEW.diff
+   git ls-files -co --exclude-standard | rsync -a --files-from=- ./ $R/
+   codex exec -m gpt-6-luna --effort high -s read-only --skip-git-repo-check --ephemeral \
+     -C $R -o $R/review.md "Review REVIEW.diff against docs/tasks/<module>.md. Use the code-review
+     and formula-validation prompts in MASTER_BLUEPRINT.md section 8. Change nothing." < /dev/null
+- An error or an empty `review.md` means no review happened. Tell me; never report it as passed.
+- Check each finding against the code, fix the real ones, and record all of them in the PR.
+- Never call this a GitHub approval.
 
 Each module maps to one Jira task. Put its `SIP-XX` key in the spec, branch
 (`feature/SIP-XX-short-name`), every commit message and the PR title (`[SIP-XX] ...`).
