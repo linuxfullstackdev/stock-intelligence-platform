@@ -168,8 +168,8 @@ How each formula is verified:
 - Not started: C2-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
 - 11 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
-- Follow-ups: login rate limits and audit logs before any deployment off this machine;
-  Tailwind, shadcn/ui, TanStack Router and generated API types before the screener UI (E3).
+- Follow-ups: B5 (SIP-63) login rate limits and audit logs before any deployment off this machine;
+  E6 (SIP-64) Tailwind, shadcn/ui, TanStack Router and generated API types before E3.
 
 # Document index
 Always, before any work:
