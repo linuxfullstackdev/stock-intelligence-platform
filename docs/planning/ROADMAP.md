@@ -5,8 +5,8 @@ The platform is delivered in gated phases. A later phase may be prepared in para
 | Phase | Outcome | Exit gate |
 |---:|---|---|
 | 0 | Product discovery and repository governance | MVP scope, requirements matrix, data feasibility, ADRs, test strategy and project workflow approved |
-| 1 | Platform foundation and instrument master | Reproducible development environment, CI, authentication design and validated instrument identity |
-| 2 | Market data and company fundamentals | Licensed provider, ingestion pipeline, data-quality/freshness monitoring and formula validation |
+| 1 | Platform foundation | Reproducible development environment, CI and authentication |
+| 2 | Market data and company fundamentals | Validated instrument identity, licensed provider, ingestion pipeline, data-quality/freshness monitoring and formula validation |
 | 3 | Stock Screener MVP | Safe filter DSL/compiler, explainable results, saved screens and known-answer tests |
 | 4 | Technical analysis and company research | Validated indicator library, chart UI, company detail and sourced research views |
 | 5 | Mutual Fund Screener | Correct scheme/plan/option identity, NAV history, return analytics and comparison |
@@ -17,7 +17,7 @@ The platform is delivered in gated phases. A later phase may be prepared in para
 | 10 | Hardening and release | Security, accessibility, performance, observability, backup/restore and release sign-off |
 
 ## MVP direction
-Recommended initial MVP: instrument master, approved EOD market data, a limited verified fundamental metric set, value/quality and swing-momentum screen templates, custom filters, results table, saved screens, stock detail and watchlists. Intraday/live feeds require explicit licensed-data feasibility. Mutual funds, portfolio, Trading Lab, AI Research, Academy and Trade Journal remain committed product scope for subsequent phases.
+Initial MVP (approved in ADR-001): instrument master, approved EOD and 15-minute delayed market data, the 25+ verified fundamental metric suite, value/quality and swing-momentum screen templates, custom filters, results table, saved screens, stock detail and watchlists. Delayed feeds need an approved vendor (C2); real-time feeds are deferred. Mutual funds, portfolio, Trading Lab, AI Research, Academy and Trade Journal remain committed product scope for subsequent phases.
 
 ## Phase governance
 - Every phase has task-level acceptance criteria and evidence.

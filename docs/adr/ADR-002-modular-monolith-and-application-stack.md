@@ -1,6 +1,6 @@
 # ADR-002: Modular Monolith Boundaries, Application Stack & Charting
 
-- **Status:** Proposed for Owner Approval (`2026-12-03` alignment review input; pending [SIP-15](https://linuxfullstackdev.atlassian.net/browse/SIP-15) PR acceptance)
+- **Status:** Approved by product owner (confirmed 2026-12-27; drafted 2026-12-03 under SIP-15, PR #53)
 - **Date:** 2026-12-03
 - **Addresses:** [OPEN_DECISIONS.md](../requirements/OPEN_DECISIONS.md) `#5`, `#8`; [REQUIREMENTS_MATRIX.md](../planning/REQUIREMENTS_MATRIX.md) `REQ-030`, `REQ-076`, `REQ-082`, `REQ-083`
 - **Gates Tasks:** `B1`–`B4`, `E3`, `F1`, `F3`, `G3`, `H3`

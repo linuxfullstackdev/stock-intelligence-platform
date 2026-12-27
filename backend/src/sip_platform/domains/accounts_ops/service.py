@@ -120,9 +120,7 @@ class AccountsOpsService(BaseDomainService):
         existing_count = session.scalar(select(func.count()).select_from(UserModel)) or 0
         is_bootstrap = existing_count == 0
         if not is_bootstrap and not settings.allow_public_registration:
-            raise AuthorizationError(
-                "Public registration is disabled in personal-first mode."
-            )
+            raise AuthorizationError("Public registration is disabled in personal-first mode.")
 
         roles = (
             [UserRole.ADMIN.value, UserRole.INVESTOR_TRADER.value]

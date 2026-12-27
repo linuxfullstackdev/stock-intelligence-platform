@@ -38,6 +38,10 @@ jobs:
         working-directory: backend
         run: ruff check src tests ../scripts/validate_repo.py
 
+      - name: Check ruff formatting
+        working-directory: backend
+        run: ruff format --check src tests ../scripts/validate_repo.py
+
       - name: Run strict mypy type checks
         working-directory: backend
         run: mypy src
