@@ -6,6 +6,7 @@ import csv
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ALLOWED_TASK_STATUSES = {"To Do", "In Progress", "Done"}
@@ -75,14 +76,40 @@ def validate_task_tracker(root: pathlib.Path) -> list[str]:
     return errors
 
 
+def _iter_scannable_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """Enumerate files eligible for secret scanning (honors .gitignore inside git repos)."""
+    if (root / ".git").exists():
+        proc = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0:
+            files: list[pathlib.Path] = []
+            for raw_line in proc.stdout.splitlines():
+                rel_path = raw_line.strip()
+                if not rel_path:
+                    continue
+                candidate = root / rel_path
+                if any(part in SKIP_SECRET_SCAN_DIRS for part in candidate.parts):
+                    continue
+                if candidate.is_file():
+                    files.append(candidate)
+            return sorted(files)
+
+    return [
+        item
+        for item in sorted(root.rglob("*"))
+        if item.is_file() and not any(part in SKIP_SECRET_SCAN_DIRS for part in item.parts)
+    ]
+
+
 def find_secret_hygiene_violations(root: pathlib.Path) -> list[str]:
     """Scan repository files for committed .env files or obvious credential patterns."""
     errors: list[str] = []
-    for item in sorted(root.rglob("*")):
-        if any(part in SKIP_SECRET_SCAN_DIRS for part in item.parts):
-            continue
-        if not item.is_file():
-            continue
+    for item in _iter_scannable_files(root):
         rel = item.relative_to(root)
         if rel.name == ".env" or (rel.name.startswith(".env.") and rel.name != ".env.example"):
             errors.append(f"Forbidden env file committed: {rel}")

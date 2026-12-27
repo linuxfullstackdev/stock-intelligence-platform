@@ -1,6 +1,7 @@
 """Unit and negative tests for scripts/validate_repo.py (SIP-19 / B3)."""
 
 import pathlib
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -42,6 +43,20 @@ class TestRepoValidator(unittest.TestCase):
             self.assertIn("Invalid Jira workflow status", joined)
             self.assertIn("Forbidden env file committed", joined)
             self.assertIn("Potential secret", joined)
+
+    def test_git_ignored_local_env_passes_while_tracked_env_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
+            (root / ".gitignore").write_text(".env\n", encoding="utf-8")
+            (root / ".env").write_text("SIP_DATABASE_URL=local\n", encoding="utf-8")
+
+            ignored_errors = validate_repo.find_secret_hygiene_violations(root)
+            self.assertEqual(ignored_errors, [])
+
+            subprocess.run(["git", "add", "-f", ".env"], cwd=root, check=True, capture_output=True)
+            tracked_errors = validate_repo.find_secret_hygiene_violations(root)
+            self.assertIn("Forbidden env file committed: .env", tracked_errors)
 
 
 if __name__ == "__main__":
