@@ -58,7 +58,7 @@
 | C6 | SIP-65 | NSE security list from Upstox | 2 | P0 | In Progress | `C1, C2, C3`; built on `feature/SIP-65-security-list`, spec in `docs/tasks/security-list.md` |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
-| E6 | SIP-64 | Frontend stack: Tailwind, shadcn/ui, TanStack Router and generated API types | 3 | P2 | To Do | `B1, B3`; required before `E3` |
+| E6 | SIP-64 | Frontend stack: Tailwind, shadcn/ui, TanStack Router and generated API types | 3 | P2 | In Progress | `B1, B3`; required before `E3` |
 | F1–F4 | SIP-34–SIP-37 | Company detail and technical analysis | 4 | P1/P2 | To Do | Market data, indicator definitions, charting (`ADR-002`) |
 | G1–G3 | SIP-38–SIP-40 | Mutual Fund Screener | 5 | P1/P2 | To Do | Fund data provider & `TRI` rules (`ADR-004`) |
 | H1–H3 | SIP-41–SIP-43 | Portfolio | 6 | P1/P2 | To Do | Auth, instrument and portfolio `FIFO`/CSV scope (`ADR-004`) |
@@ -121,3 +121,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-28 | `C6` (`SIP-65`): added to Jira and the tracker (51 tasks). Loads NSE shares, ETFs, REITs and InvITs from Upstox's daily file. Instrument endpoints are limited to the approving admin once the source is approved. Tested with synthetic data only. |
 | 2026-12-28 | `C5` (`SIP-25`): owner approved the limits for trading days, old data, gaps and large moves. Added a daily report per price feed. Tested with synthetic data only. |
 | 2026-12-28 | `B5` (`SIP-63`): owner approved the sign-in limits and keeping the security log for 1 year. Built with tests; also fixed a refresh token that could be used twice at once. |
+| 2026-12-28 | `E6` (`SIP-64`): app shell with a route per module, Tailwind and shadcn/ui, and API types generated from the backend and checked in CI. Gemini wrote the frontend code from `docs/tasks/frontend-stack.md`. |

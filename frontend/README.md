@@ -13,8 +13,8 @@ When you are connected to the internet and ready to install dependencies (typica
 ```bash
 cd frontend
 
-# 1. Install dependencies from package.json (creates node_modules/ — never commit node_modules/)
-npm install
+# 1. Install the exact versions in package-lock.json (creates node_modules/ — never commit node_modules/)
+npm ci
 
 # 2. Check TypeScript types strictly without building
 npm run typecheck
@@ -37,4 +37,6 @@ npm run build
 - `tsconfig.json` — Strict TypeScript compiler configuration (`strict: true`, path alias `@/*`).
 - `src/shared/types.ts` — Shared platform types (`FreshnessTier`, `UiLoadState` covering `loading | empty | partial | stale | error`, `DecimalString`, `IstTimestamp`, `StatementBasis`).
 - `src/domains/` — 12 isolated domain modules (`accounts_ops` through `journal`) matching `backend/src/sip_platform/domains/` 1:1.
-- `src/App.tsx` — Top-level shell displaying the 6 agreed navigation areas plus supporting module placeholders.
+- `src/app/` — App shell, routes (TanStack Router), home, placeholder and not-found pages.
+- `src/components/ui/` — shadcn/ui components, styled with Tailwind CSS from `src/index.css`.
+- `src/shared/api/` — Types generated from the backend. Never edit `schema.d.ts` by hand: after an API change run `python ../scripts/export_openapi.py` in `backend/`, then `npm run generate:api` here, and commit both files.

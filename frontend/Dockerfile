@@ -2,9 +2,9 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-COPY package.json /app/
+COPY package.json package-lock.json /app/
 
-RUN npm install
+RUN npm ci --no-audit --no-fund
 
 COPY tsconfig.json vite.config.ts index.html README.md /app/
 COPY src /app/src

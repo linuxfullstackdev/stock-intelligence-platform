@@ -51,15 +51,19 @@ jobs:
 
       - name: Run ruff lint checks
         working-directory: backend
-        run: ruff check src tests ../scripts/validate_repo.py
+        run: ruff check src tests ../scripts
 
       - name: Check ruff formatting
         working-directory: backend
-        run: ruff format --check src tests ../scripts/validate_repo.py
+        run: ruff format --check src tests ../scripts
 
       - name: Run strict mypy type checks
         working-directory: backend
         run: mypy src
+
+      - name: Check the exported API description matches the backend
+        working-directory: backend
+        run: python ../scripts/export_openapi.py --check
 
       - name: Run pytest test suite
         working-directory: backend
@@ -93,7 +97,10 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Check the generated API types are up to date
+        run: npm run generate:api && git diff --exit-code -- src/shared/api/schema.d.ts
 
       - name: Run TypeScript typecheck
         run: npm run typecheck

@@ -92,7 +92,7 @@ Test:
 Lint, types and repo checks (CI runs all of these):
 - `cd backend && ruff check src tests ../scripts/validate_repo.py && mypy src`
 - `cd backend && ruff format --check src tests ../scripts/validate_repo.py`
-- `cd frontend && npm run typecheck && npm run build`
+- `cd frontend && npm run typecheck && npm run build`; after an API change, `docs/tasks/frontend-stack.md`
 - `make validate-repo` and `make compose-config`
 
 # Coding conventions
@@ -169,9 +169,9 @@ How each formula is verified:
 - In progress: C3 price ingestion, C5 data quality, C6 security list (Upstox never called).
 - Not started: C4 corporate actions, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
-- 10 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
+- 10 of 12 domains are skeletons, and every frontend page is a placeholder with no login screen.
 - In progress: B5 (SIP-63) sign-in limits and security log, needed before any deployment.
-- Follow-up: E6 (SIP-64) Tailwind, shadcn/ui, TanStack Router and generated API types before E3.
+- In progress: E6 (SIP-64) app shell, routes and generated API types, needed before E3.
 
 # Document index
 Always, before any work:
