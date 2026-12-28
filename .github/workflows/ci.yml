@@ -26,6 +26,12 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 5s
           --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 5s --health-retries 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -59,6 +65,7 @@ jobs:
         working-directory: backend
         env:
           SIP_TEST_POSTGRES_URL: postgresql+psycopg://postgres:ci-only@127.0.0.1:5432/postgres
+          SIP_TEST_REDIS_URL: redis://127.0.0.1:6379/0
         run: pytest -v
 
       - name: Validate governance, links, CSV tracker & secret hygiene

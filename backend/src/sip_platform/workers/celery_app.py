@@ -8,6 +8,8 @@ INGESTION_QUEUE = "ingestion"
 PRICE_TASK = "sip_platform.workers.ingest_prices"
 PRICE_INTERVAL_SECONDS = 30 * 60
 QUALITY_TASK = "sip_platform.workers.check_data_quality"
+AUDIT_TASK = "sip_platform.workers.delete_old_audit_events"
+AUDIT_INTERVAL_SECONDS = 60 * 60
 
 
 def create_celery_app(settings: Settings | None = None) -> Any:
@@ -38,6 +40,11 @@ def create_celery_app(settings: Settings | None = None) -> Any:
                 # Missed runs must not pile up: each run already catches up on its own.
                 "options": {"expires": PRICE_INTERVAL_SECONDS},
             },
+            "delete-old-audit-events": {
+                "task": AUDIT_TASK,
+                "schedule": AUDIT_INTERVAL_SECONDS,
+                "options": {"expires": AUDIT_INTERVAL_SECONDS},
+            },
             # Only database work, so the general worker runs it. It reports once a day.
             "check-data-quality": {
                 "task": QUALITY_TASK,
@@ -65,6 +72,13 @@ def create_celery_app(settings: Settings | None = None) -> Any:
         return check_quality_once(resolved)
 
     worker_app.task(name=QUALITY_TASK)(_check_data_quality)
+
+    def _delete_old_audit_events() -> int:
+        from sip_platform.workers.audit_cleanup import delete_old_audit_events_once
+
+        return delete_old_audit_events_once(resolved)
+
+    worker_app.task(name=AUDIT_TASK)(_delete_old_audit_events)
 
     return worker_app
 
