@@ -166,8 +166,8 @@ How each formula is verified:
 `docs/planning/CHECKPOINT.md` and Jira are the live record. Update this when a task changes.
 - Done: A1-A3 governance, B1 skeleton, B2 Docker setup (with the SIP-18 fix), B3 CI, B4 auth, roles and profile.
 - Merged, awaiting owner sign-off: C1 instrument master and C2 source registry with Upstox adapter.
-- In progress: C3 price ingestion, C6 security list (synthetic data; Upstox never called).
-- Not started: C4-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
+- In progress: C3 price ingestion, C5 data quality, C6 security list (Upstox never called).
+- Not started: C4 corporate actions, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
 - 10 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
 - Follow-ups: B5 (SIP-63) login rate limits and audit logs before any deployment off this machine;

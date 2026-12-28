@@ -9,11 +9,15 @@ from sip_platform.domains._base import build_domain_status_router
 from sip_platform.domains.market_data.contracts import (
     DataSourceContract,
     IngestionRunPage,
+    QualityIssueKind,
+    QualityIssuePage,
+    QualityReportContract,
     RunStatus,
     SecurityListRunContract,
     SourceApprovalRequest,
 )
 from sip_platform.domains.market_data.jobs import list_runs
+from sip_platform.domains.market_data.quality import latest_report, list_issues
 from sip_platform.domains.market_data.registry import SourceRegistryService
 from sip_platform.domains.market_data.security_list import list_loads
 from sip_platform.domains.market_data.service import MarketDataService
@@ -25,7 +29,38 @@ sources_admin_router = APIRouter(prefix="/market_data/sources", tags=["Data Sour
 
 runs_admin_router = APIRouter(prefix="/market_data/ingestion-runs", tags=["Data Sources"])
 
+quality_admin_router = APIRouter(prefix="/market_data/data-quality", tags=["Data Sources"])
+
 _registry = SourceRegistryService()
+
+
+@quality_admin_router.get(
+    "/{source_id}", response_model=QualityReportContract, operation_id="market_data_quality_report"
+)
+def get_quality_report(
+    source_id: str, session: DbSessionDep, actor_user_id: ActorUserIdDep
+) -> QualityReportContract:
+    """Totals of the feed's newest data-quality check."""
+    return latest_report(session, source_id, viewer_user_id=actor_user_id)
+
+
+@quality_admin_router.get(
+    "/{source_id}/issues",
+    response_model=QualityIssuePage,
+    operation_id="market_data_quality_issues",
+)
+def get_quality_issues(
+    source_id: str,
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    kind: QualityIssueKind | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> QualityIssuePage:
+    """Securities with findings in the newest check, and the dates. It returns no prices."""
+    return list_issues(
+        session, source_id, viewer_user_id=actor_user_id, kind=kind, limit=limit, offset=offset
+    )
 
 
 @runs_admin_router.get(
