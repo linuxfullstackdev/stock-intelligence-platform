@@ -30,6 +30,7 @@ _URL = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
 # Both limits keep reading the file inside the ingestion container's 512 MB.
 _MAX_BYTES = 120 * 1024 * 1024
 _MAX_ROWS = 50_000
+_OTHER_SEGMENT = object()
 _FIELDS = frozenset({"isin", "symbol", "name", "series"})
 # NSE's published series: rolling and trade-for-trade shares, then the SME platform.
 _SHARE_SERIES = frozenset({"EQ", "BE", "BZ", "SM", "ST", "SZ"})
@@ -127,15 +128,15 @@ def _unpack(content: bytes) -> bytes:
 def _read_rows(body: bytes) -> tuple[list[InstrumentSnapshotRow], Counter[str]]:
     kept = 0
 
-    def keep_equity(item: dict[str, Any]) -> dict[str, Any] | bool:
-        """Replace other segments with False while reading, which keeps memory use low.
+    def keep_equity(item: dict[str, Any]) -> object:
+        """Replace other segments with a marker while reading, which keeps memory use low.
 
         A row without a proper segment becomes an empty one, so it is counted as invalid.
         """
         nonlocal kept
         segment = item.get("segment")
-        if isinstance(segment, str) and segment != "NSE_EQ":
-            return False
+        if isinstance(segment, str) and segment not in ("", "NSE_EQ"):
+            return _OTHER_SEGMENT
         kept += 1
         if kept > _MAX_ROWS:
             raise ProviderError("The Upstox file has too many securities.")
@@ -150,7 +151,7 @@ def _read_rows(body: bytes) -> tuple[list[InstrumentSnapshotRow], Counter[str]]:
     rows: list[InstrumentSnapshotRow] = []
     skipped: Counter[str] = Counter()
     for item in items:
-        if item is False:
+        if item is _OTHER_SEGMENT:
             continue
         if item is None:
             skipped["INVALID"] += 1

@@ -295,8 +295,13 @@ class TestSecurityList(LoadCase, unittest.TestCase):
     def test_rows_without_a_segment_are_counted(self) -> None:
         broken = item("ZZZ", SHARE)
         del broken["segment"]
-        self.server.body = json.dumps([*GOOD, broken, None, item("YYY", SHARE, segment=7)]).encode()
-        self.assertEqual(self.loaded().details["skipped_by_series"], {"INVALID": 3})
+        odd = [item("YYY", SHARE, segment=7), item("XXX", SHARE, segment="")]
+        self.server.body = json.dumps([*GOOD, broken, None, *odd]).encode()
+        self.assertEqual(self.loaded().details["skipped_by_series"], {"INVALID": 4})
+
+    def test_a_bare_false_is_not_mistaken_for_a_filtered_row(self) -> None:
+        self.server.body = json.dumps([False, *GOOD]).encode()
+        self.assertEqual(self.loaded().status, RunStatus.FAILED)
 
     def test_failures_are_retried_three_times_a_day(self) -> None:
         self.server.status = 500
