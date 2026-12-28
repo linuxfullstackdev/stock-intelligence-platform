@@ -7,6 +7,7 @@ from typing import Literal, Protocol, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy.orm import Session
 
 from sip_platform.shared_finance.provenance import FreshnessTier, ProvenanceStamp
 
@@ -75,13 +76,12 @@ class SourceApprovalRequest(BaseModel):
     confirms_terms_allow_use: Literal[True]
 
 
-class BarRequest(BaseModel):
-    """Completed trading days to fetch for one instrument, both dates included."""
+class BarQuery(BaseModel):
+    """Trading days (India time) of one instrument, both dates included."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     instrument_id: UUID
-    isin: str = Field(pattern="^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
     timeframe: Literal["15m", "1d"]
     from_date: date
     to_date: date
@@ -91,6 +91,12 @@ class BarRequest(BaseModel):
         if self.from_date > self.to_date:
             raise ValueError("from_date cannot be after to_date.")
         return self
+
+
+class BarRequest(BarQuery):
+    """Completed trading days to fetch from a provider, which knows the instrument by ISIN."""
+
+    isin: str = Field(pattern="^[A-Z]{2}[A-Z0-9]{9}[0-9]$")
 
 
 class MarketBarContract(BaseModel):
@@ -109,14 +115,51 @@ class MarketBarContract(BaseModel):
     provenance: ProvenanceStamp
 
 
+class RunStatus(StrEnum):
+    """State of one ingestion run."""
+
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+
+
+class IngestionRunContract(BaseModel):
+    """What one run fetched and stored. It never contains prices."""
+
+    model_config = ConfigDict(frozen=True)
+
+    run_id: UUID
+    source_id: str
+    instrument_id: UUID
+    timeframe: str
+    from_date: date
+    to_date: date
+    status: RunStatus
+    inserted: int = Field(ge=0)
+    revised: int = Field(ge=0)
+    unchanged: int = Field(ge=0)
+    error_code: str | None
+    error_message: str | None
+    started_at: datetime
+    finished_at: datetime | None
+
+
+class IngestionRunPage(BaseModel):
+    """Bounded page of runs, newest first; `total` counts all matches."""
+
+    model_config = ConfigDict(frozen=True)
+
+    items: tuple[IngestionRunContract, ...]
+    total: int = Field(ge=0)
+    limit: int
+    offset: int
+
+
 class MarketDataPort(Protocol):
     """Boundary port exposed by market_data to downstream technicals/screener/trading_lab."""
 
     def get_bars(
-        self,
-        instrument_id: UUID,
-        timeframe: str,
-        freshness_tier: FreshnessTier,
+        self, session: Session, query: BarQuery, *, source_id: str, viewer_user_id: UUID
     ) -> tuple[MarketBarContract, ...]:
-        """Return bars strictly from a single freshness tier."""
+        """Return current bars from one source, oldest first, if this user may see that source."""
         ...

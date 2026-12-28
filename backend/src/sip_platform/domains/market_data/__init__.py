@@ -2,6 +2,7 @@
 
 from sip_platform.domains.market_data.contracts import (
     ApprovalStatus,
+    BarQuery,
     BarRequest,
     DataSourceContract,
     DataSourceLicenceContract,
@@ -14,6 +15,7 @@ from sip_platform.domains.market_data.contracts import (
 
 __all__ = [
     "ApprovalStatus",
+    "BarQuery",
     "BarRequest",
     "DataSourceContract",
     "DataSourceLicenceContract",

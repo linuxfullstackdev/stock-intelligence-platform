@@ -4,6 +4,10 @@ from typing import Any
 
 from sip_platform.core.config import Settings, get_settings
 
+INGESTION_QUEUE = "ingestion"
+PRICE_TASK = "sip_platform.workers.ingest_prices"
+PRICE_INTERVAL_SECONDS = 30 * 60
+
 
 def create_celery_app(settings: Settings | None = None) -> Any:
     """Build Celery app when celery is installed; safe import in lightweight unit environments."""
@@ -24,12 +28,29 @@ def create_celery_app(settings: Settings | None = None) -> Any:
         accept_content=["json"],
         task_acks_late=True,
         worker_prefetch_multiplier=1,
+        # Its own queue, read by one single-process worker, so provider limits hold.
+        task_routes={PRICE_TASK: {"queue": INGESTION_QUEUE}},
+        beat_schedule={
+            "ingest-prices": {
+                "task": PRICE_TASK,
+                "schedule": PRICE_INTERVAL_SECONDS,
+                # Missed runs must not pile up: each run already catches up on its own.
+                "options": {"expires": PRICE_INTERVAL_SECONDS},
+            }
+        },
     )
 
     def _ping() -> str:
         return "pong"
 
     worker_app.task(name="sip_platform.workers.ping")(_ping)
+
+    def _ingest_prices() -> dict[str, object]:
+        from sip_platform.workers.price_ingestion import ingest_prices_once
+
+        return ingest_prices_once(resolved)
+
+    worker_app.task(name=PRICE_TASK)(_ingest_prices)
 
     return worker_app
 

@@ -35,7 +35,11 @@ from sip_platform.domains.instruments.router import router as instruments_router
 from sip_platform.domains.journal.router import router as journal_router
 from sip_platform.domains.market_data.errors import SourceNotApprovedError
 from sip_platform.domains.market_data.router import router as market_data_router
-from sip_platform.domains.market_data.router import sources_admin_router, sources_router
+from sip_platform.domains.market_data.router import (
+    runs_admin_router,
+    sources_admin_router,
+    sources_router,
+)
 from sip_platform.domains.mutual_funds.router import router as mutual_funds_router
 from sip_platform.domains.portfolio.router import router as portfolio_router
 from sip_platform.domains.screener.router import router as screener_router
@@ -194,6 +198,10 @@ def create_app(
     )
     api_router.include_router(
         sources_admin_router,
+        dependencies=[Depends(_require_admin_actor)],
+    )
+    api_router.include_router(
+        runs_admin_router,
         dependencies=[Depends(_require_admin_actor)],
     )
 

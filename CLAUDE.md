@@ -57,7 +57,7 @@ a trading adviser. Every number must trace back to its source, formula and times
 - Data: PostgreSQL 16 with TimescaleDB, Redis 7, Elasticsearch 8 (Academy search only).
 - Frontend: React 18, Vite, TypeScript, TanStack Query and Table, Lightweight Charts, Recharts.
 - Auth: Argon2id passwords, HS256 JWT access tokens, rotating refresh tokens.
-- Local: Docker Compose, 7 services. CI: GitHub Actions.
+- Local: Docker Compose, 8 services. CI: GitHub Actions.
 
 # Folder structure
 - `backend/src/sip_platform/api/` - app factory and health endpoints
@@ -122,7 +122,7 @@ API limits:
 - Never guess one. Each source's limit, permitted use, retention and attribution are in the
   `source_registry` table (seeded by migration `20261228_0003`), and adapters obey them.
 
-Historical data storage (planned in ADR-003; no market-data tables exist yet):
+Historical data storage (ADR-003, built in C3):
 - TimescaleDB hypertables `price_bars_eod` (10+ years, 1-year chunks) and
   `price_bars_intraday_15m` (1-2 years, 1-month chunks), compressed after 90 days.
 - Prices and ratios are `NUMERIC`, never float. Timestamps are stored in UTC, shown in IST.
@@ -165,9 +165,9 @@ How each formula is verified:
 # Current status (2026-12-27)
 `docs/planning/CHECKPOINT.md` and Jira are the live record. Update this when a task changes.
 - Done: A1-A3 governance, B1 skeleton, B2 Docker setup (with the SIP-18 fix), B3 CI, B4 auth, roles and profile.
-- In review: C1 instrument master (schema, reconciliation, lookup API; synthetic data only) and
-  C2 source registry with the Upstox adapter (never called against the real service).
-- Not started: C3-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
+- Merged, awaiting owner sign-off: C1 instrument master and C2 source registry with Upstox adapter.
+- In progress: C3 price ingestion (synthetic data only; Upstox has never been called).
+- Not started: C4-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
 - 10 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
 - Follow-ups: B5 (SIP-63) login rate limits and audit logs before any deployment off this machine;

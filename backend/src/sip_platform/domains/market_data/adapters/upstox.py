@@ -14,6 +14,7 @@ from typing import Any, NoReturn
 import httpx
 from pydantic import SecretStr
 
+from sip_platform.domains.market_data.adapters.base import RawResponse
 from sip_platform.domains.market_data.adapters.rate_limit import RateLimiter
 from sip_platform.domains.market_data.contracts import (
     ApprovalStatus,
@@ -77,6 +78,10 @@ class UpstoxHistoricalAdapter:
         return self._usable_source()
 
     def fetch_bars(self, request: BarRequest) -> tuple[MarketBarContract, ...]:
+        """Download and parse in one step, for callers that do not store raw responses."""
+        return tuple(bar for raw in self.download(request) for bar in self.parse(raw, request))
+
+    def download(self, request: BarRequest) -> Iterator[RawResponse]:
         source = self._usable_source()
         tier, unit, interval, first_date, span_days = _FEEDS[request.timeframe]
         if tier is not source.freshness_tier:
@@ -87,19 +92,21 @@ class UpstoxHistoricalAdapter:
             raise ProviderError(f"Upstox serves {request.timeframe} bars from {first_date}.")
         if request.to_date >= to_ist(self._now()).date():
             raise ProviderError("Only completed trading days can be fetched.")
-
-        bars: dict[datetime, MarketBarContract] = {}
         for start, end in _split(request.from_date, request.to_date, span_days):
-            url = f"{_BASE_URL}/NSE_EQ%7C{request.isin}/{unit}/{interval}/{end}/{start}"
-            candles = _read_candles(self._get(url))
-            fetched_at = self._now()
-            for candle in candles:
-                bar = _to_bar(candle, request, source, fetched_at)
-                if not start <= to_ist(bar.bar_timestamp).date() <= end:
-                    _reject("a candle is outside the requested dates")
-                if bar.bar_timestamp in bars:
-                    _reject("a candle is repeated")
-                bars[bar.bar_timestamp] = bar
+            path = f"/NSE_EQ%7C{request.isin}/{unit}/{interval}/{end}/{start}"
+            body = self._get(_BASE_URL + path)
+            yield RawResponse(path, start, end, body, self._now())
+
+    def parse(self, raw: RawResponse, request: BarRequest) -> tuple[MarketBarContract, ...]:
+        source = self._usable_source()
+        bars: dict[datetime, MarketBarContract] = {}
+        for candle in _read_candles(raw.body):
+            bar = _to_bar(candle, request, source, raw.fetched_at)
+            if not raw.from_date <= to_ist(bar.bar_timestamp).date() <= raw.to_date:
+                _reject("a candle is outside the requested dates")
+            if bar.bar_timestamp in bars:
+                _reject("a candle is repeated")
+            bars[bar.bar_timestamp] = bar
         return tuple(bars[stamp] for stamp in sorted(bars))
 
     def _get(self, url: str) -> str:

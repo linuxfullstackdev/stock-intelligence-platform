@@ -125,6 +125,31 @@ services:
       redis:
         condition: service_healthy
 
+  # One process only: the provider rate limiter is kept in this process's memory (C2).
+  celery-ingestion:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sip-celery-ingestion
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["celery", "-A", "sip_platform.workers.celery_app:celery_app", "worker", "--loglevel=info", "--pool=solo", "--queues=ingestion", "--hostname=ingestion@%h"]
+    environment:
+      SIP_ENVIRONMENT: ${SIP_ENVIRONMENT:-development}
+      SIP_DISPLAY_TIMEZONE: ${SIP_DISPLAY_TIMEZONE:-Asia/Kolkata}
+      SIP_DATABASE_URL: ${SIP_DATABASE_URL:-postgresql+psycopg://sip_user:sip_local_dev_password_change_me@postgres:5432/sip_dev}
+      SIP_CELERY_BROKER_URL: ${SIP_CELERY_BROKER_URL:-redis://redis:6379/0}
+      SIP_CELERY_RESULT_BACKEND: ${SIP_CELERY_RESULT_BACKEND:-redis://redis:6379/1}
+      SIP_UPSTOX_ANALYTICS_TOKEN: ${SIP_UPSTOX_ANALYTICS_TOKEN:-}
+      SIP_PRICE_INGESTION_ENABLED: ${SIP_PRICE_INGESTION_ENABLED:-false}
+      SIP_PRICE_BACKFILL_DAYS_EOD: ${SIP_PRICE_BACKFILL_DAYS_EOD:-3653}
+      SIP_PRICE_BACKFILL_DAYS_15M: ${SIP_PRICE_BACKFILL_DAYS_15M:-730}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   celery-beat:
     build:
       context: ./backend
