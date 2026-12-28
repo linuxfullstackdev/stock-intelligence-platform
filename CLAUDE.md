@@ -164,10 +164,10 @@ How each formula is verified:
 # Current status (2026-12-27)
 `docs/planning/CHECKPOINT.md` and Jira are the live record. Update this when a task changes.
 - Done: A1-A3 governance, B1 skeleton, B2 Docker setup (with the SIP-18 fix), B3 CI, B4 auth, roles and profile.
-- Partly done: C1 instrument master (marked In Progress; only the contract and a stub exist).
+- In review: C1 instrument master (schema, reconciliation, lookup API; synthetic data only).
 - Not started: C2-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
-- 11 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
+- 10 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
 - Follow-ups: B5 (SIP-63) login rate limits and audit logs before any deployment off this machine;
   E6 (SIP-64) Tailwind, shadcn/ui, TanStack Router and generated API types before E3.
 

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import Depends, Response, status
 
+from sip_platform.core.dependencies import DbSessionDep
 from sip_platform.domains._base import build_domain_status_router
 from sip_platform.domains.accounts_ops.contracts import (
     AdminUserUpdateRequest,
@@ -20,7 +21,6 @@ from sip_platform.domains.accounts_ops.contracts import (
 )
 from sip_platform.domains.accounts_ops.dependencies import (
     CurrentPrincipalDep,
-    DbSessionDep,
     RuntimeSettingsDep,
     require_roles,
 )
