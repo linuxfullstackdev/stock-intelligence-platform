@@ -8,7 +8,7 @@ A modular research and decision-support platform for Indian equities and mutual 
 - [AI Agent Instructions](AGENTS.md) — non-negotiable engineering and financial-integrity rules for coding agents.
 - [Jira and GitHub Workflow](docs/planning/JIRA_WORKFLOW.md) — Jira (`SIP`) and GitHub lifecycle, linkage conventions and source-of-truth rules.
 - [Project Checkpoint](docs/planning/CHECKPOINT.md) — current phase, task status, blockers and evidence.
-- [Task Tracker](docs/planning/TASK_TRACKER.csv) — 50-task register mapped to Jira keys (`SIP-14`–`SIP-61`, `SIP-63`, `SIP-64`).
+- [Task Tracker](docs/planning/TASK_TRACKER.csv) — 51-task register mapped to Jira keys (`SIP-14`–`SIP-61`, `SIP-63`–`SIP-65`).
 - [Delivery Roadmap](docs/planning/ROADMAP.md) — phase outcomes and exit gates.
 - [Open Decisions](docs/requirements/OPEN_DECISIONS.md) — decisions requiring product-owner approval.
 - [Architecture Decisions (ADRs)](docs/adr/README.md) — Phase 0 approved stack, storage, licensing, and compliance ADRs.

@@ -132,7 +132,7 @@ services:
       dockerfile: Dockerfile
     container_name: sip-celery-ingestion
     restart: unless-stopped
-    mem_limit: 256m
+    mem_limit: 512m
     command: ["celery", "-A", "sip_platform.workers.celery_app:celery_app", "worker", "--loglevel=info", "--pool=solo", "--queues=ingestion", "--hostname=ingestion@%h"]
     environment:
       SIP_ENVIRONMENT: ${SIP_ENVIRONMENT:-development}

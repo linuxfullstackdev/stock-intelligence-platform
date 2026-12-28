@@ -43,7 +43,7 @@ def find_broken_markdown_links(root: pathlib.Path) -> list[str]:
 
 
 def validate_task_tracker(root: pathlib.Path) -> list[str]:
-    """Validate 50-row Jira-aligned TASK_TRACKER.csv schema, statuses, and A3->A1->A2 order."""
+    """Validate 51-row Jira-aligned TASK_TRACKER.csv schema, statuses, and A3->A1->A2 order."""
     csv_path = root / TASK_TRACKER_REL
     if not csv_path.is_file():
         return [f"Missing {TASK_TRACKER_REL}"]
@@ -52,8 +52,8 @@ def validate_task_tracker(root: pathlib.Path) -> list[str]:
         rows = list(csv.DictReader(handle))
 
     errors: list[str] = []
-    if len(rows) != 50:
-        errors.append(f"Expected 50 tasks in {TASK_TRACKER_REL}, found {len(rows)}")
+    if len(rows) != 51:
+        errors.append(f"Expected 51 tasks in {TASK_TRACKER_REL}, found {len(rows)}")
 
     by_id: dict[str, dict[str, str]] = {}
     for row in rows:

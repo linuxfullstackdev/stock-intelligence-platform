@@ -29,10 +29,12 @@ from sip_platform.domains.market_data.models import (
     PriceBarIntraday15mModel,
     RawPayloadModel,
 )
+from sip_platform.domains.market_data.registry import SourceRegistryService
 from sip_platform.shared_finance.provenance import FreshnessTier
 from sip_platform.shared_finance.timezones import ensure_utc, to_ist
 
 _log = logging.getLogger(__name__)
+_registry = SourceRegistryService()
 # Recent days are fetched again each time, to pick up late data and corrections.
 OVERLAP_DAYS = 7
 _Counts = tuple[int, int, int]
@@ -113,6 +115,7 @@ def ingest_prices(
             bars = adapter.parse(raw, request)
             with session_factory() as session:
                 counts = _store_bars(session, request, bars, payload_id)
+                _registry.hold_approval(session, source.source_id)
                 session.commit()
             totals = (totals[0] + counts[0], totals[1] + counts[1], totals[2] + counts[2])
             if out_of_time():

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -127,6 +128,35 @@ class IngestionRunModel(Base):
     error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
     started_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     finished_at_utc: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SecurityListRunModel(Base):
+    """One finished load of the provider's security list, with what was not applied."""
+
+    __tablename__ = "security_list_runs"
+    __table_args__ = (
+        CheckConstraint("status IN ('SUCCEEDED', 'FAILED')", name="ck_security_list_status"),
+        CheckConstraint("status = 'FAILED' OR as_of IS NOT NULL", name="ck_security_list_as_of"),
+        Index("ix_security_list_runs_started", "started_at_utc"),
+    )
+
+    run_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    as_of: Mapped[date | None] = mapped_column(Date, nullable=True)
+    created: Mapped[int] = mapped_column(Integer, nullable=False)
+    updated: Mapped[int] = mapped_column(Integer, nullable=False)
+    unchanged: Mapped[int] = mapped_column(Integer, nullable=False)
+    conflicts: Mapped[int] = mapped_column(Integer, nullable=False)
+    missing: Mapped[int] = mapped_column(Integer, nullable=False)
+    skipped: Mapped[int] = mapped_column(Integer, nullable=False)
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    started_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
 class RawPayloadModel(Base):

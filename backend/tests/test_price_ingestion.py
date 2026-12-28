@@ -250,6 +250,21 @@ class IngestionScenarios:
         self.assertEqual((run.status, run.error_code), (RunStatus.FAILED, "source_not_approved"))
         self.assertEqual(self.count(PriceBarEodModel), 0)
 
+    def test_revocation_just_before_saving_stores_no_prices(self) -> None:
+        adapter = providers.open_upstox(self.factory, "upstox_eod", _SETTINGS, self.client)
+        parse = adapter.parse
+
+        def parse_then_revoke(raw, request):  # type: ignore[no-untyped-def]
+            bars = parse(raw, request)
+            with self.factory() as session:
+                SourceRegistryService().revoke(session, "upstox_eod")
+            return bars
+
+        adapter.parse = parse_then_revoke  # type: ignore[method-assign]
+        run = ingest_prices(self.factory, adapter, InstrumentMasterService(), self.request())
+        self.assertEqual((run.status, run.error_code), (RunStatus.FAILED, "source_not_approved"))
+        self.assertEqual(self.count(PriceBarEodModel), 0)
+
     def test_an_interrupted_run_is_closed_by_the_next_one(self) -> None:
         with self.factory() as session:
             session.add(

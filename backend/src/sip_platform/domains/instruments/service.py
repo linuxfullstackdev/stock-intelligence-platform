@@ -14,10 +14,12 @@ from sip_platform.domains.instruments.contracts import (
     InstrumentContract,
     InstrumentHistory,
     InstrumentPage,
+    InstrumentSnapshot,
     IsinVersion,
     ListingStatus,
     ListingVersion,
     NameVersion,
+    ReconciliationReport,
     SecurityType,
 )
 from sip_platform.domains.instruments.models import (
@@ -26,6 +28,7 @@ from sip_platform.domains.instruments.models import (
     InstrumentModel,
     InstrumentNameModel,
 )
+from sip_platform.domains.instruments.reconciliation import reconcile_snapshot
 
 
 def _as_utc(value: datetime) -> datetime:
@@ -405,3 +408,9 @@ class InstrumentMasterService(BaseDomainService):
             for instrument, listing, isin, name in rows
         )
         return InstrumentPage(items=items, total=total, limit=limit, offset=offset)
+
+    def apply_snapshot(
+        self, session: Session, snapshot: InstrumentSnapshot
+    ) -> ReconciliationReport:
+        """Reconcile a source's list into the master. The caller commits."""
+        return reconcile_snapshot(session, snapshot)

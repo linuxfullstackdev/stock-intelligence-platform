@@ -1,6 +1,8 @@
 """The one way to open a provider connection: approved source, configured token, shared limits."""
 
 import threading
+from collections.abc import Callable
+from datetime import UTC, datetime
 
 import httpx
 from sqlalchemy.orm import Session, sessionmaker
@@ -8,10 +10,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from sip_platform.core.config import Settings
 from sip_platform.domains.market_data.adapters.rate_limit import RateLimiter
 from sip_platform.domains.market_data.adapters.upstox import UpstoxHistoricalAdapter
+from sip_platform.domains.market_data.adapters.upstox_instruments import (
+    UpstoxInstrumentsAdapter,
+)
 from sip_platform.domains.market_data.contracts import DataSourceContract
 from sip_platform.domains.market_data.errors import ProviderError
 from sip_platform.domains.market_data.registry import SourceRegistryService
 
+SECURITY_LIST_SOURCE = "upstox_instruments"
 _registry = SourceRegistryService()
 _limiters: dict[str, RateLimiter] = {}
 _limiters_lock = threading.Lock()
@@ -35,6 +41,21 @@ def open_upstox(
     return UpstoxHistoricalAdapter(
         load_source, settings.upstox_analytics_token, client, _shared_limiter(source)
     )
+
+
+def open_upstox_instruments(
+    session_factory: sessionmaker[Session],
+    client: httpx.Client,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(tz=UTC),
+) -> UpstoxInstrumentsAdapter:
+    """Build the security-list reader. It uses the same approval gate and shared limiter."""
+
+    def load_source() -> DataSourceContract:
+        with session_factory() as session:
+            return _registry.require_approved(session, SECURITY_LIST_SOURCE)
+
+    return UpstoxInstrumentsAdapter(load_source, client, _shared_limiter(load_source()), now=now)
 
 
 def _shared_limiter(source: DataSourceContract) -> RateLimiter:

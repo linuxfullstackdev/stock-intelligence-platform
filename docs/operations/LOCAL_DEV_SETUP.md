@@ -36,7 +36,7 @@ What starts inside `docker-compose.yml`:
 - `elasticsearch` (`8.17.0` single-node, `1024m` cap, `-Xms512m -Xmx512m` JVM heap)
 - `backend` (`FastAPI` on `:8000`, `/health` and `/health/ready`)
 - `celery-worker` (`--concurrency=2`) and `celery-beat`
-- `celery-ingestion` (one process, `256m` cap): price downloads, off until `SIP_PRICE_INGESTION_ENABLED=true`
+- `celery-ingestion` (one process, `512m` cap): security list and price downloads, off until `SIP_PRICE_INGESTION_ENABLED=true`
 - `frontend` (`Vite` SPA on `:5173` proxying `/api` and `/health` to `http://backend:8000`)
 
 ---

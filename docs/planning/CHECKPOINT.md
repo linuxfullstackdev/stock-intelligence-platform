@@ -54,6 +54,7 @@
 | C2 | SIP-22 | Provider adapter and source registry | 2 | P0 | In Progress | `A2`; owner chose Upstox; built on `feature/SIP-22-source-registry`, spec in `docs/tasks/source-registry.md` |
 | C3 | SIP-23 | Market-data ingestion pipeline | 2 | P0 | In Progress | `C1, C2`; built on `feature/SIP-23-price-ingestion`, spec in `docs/tasks/price-ingestion.md` |
 | C4–C5 | SIP-24–SIP-25 | Corporate actions & data quality | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
+| C6 | SIP-65 | NSE security list from Upstox | 2 | P0 | In Progress | `C1, C2, C3`; built on `feature/SIP-65-security-list`, spec in `docs/tasks/security-list.md` |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
 | E6 | SIP-64 | Frontend stack: Tailwind, shadcn/ui, TanStack Router and generated API types | 3 | P2 | To Do | `B1, B3`; required before `E3` |
@@ -116,3 +117,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-28 | `C1` (`SIP-21`): added permanent instrument IDs, dated ISIN/name/listing history, snapshot reconciliation with conflict reporting, and signed-in lookup, search and history endpoints. Tested with synthetic data only; no vendor source is connected. |
 | 2026-12-28 | `C2` (`SIP-22`): owner chose Upstox for daily and 15-minute prices, with NSE files as an option. Added the source registry, admin approval, rate limiter and Upstox adapter. Not yet called against the real service. Rule for `C3` onwards: `PERSONAL_ONLY` data may be shown only to the owner's account. |
 | 2026-12-28 | `C3` (`SIP-23`): added price storage, ingestion runs, raw responses, and a scheduled download that is off by default. Tested with synthetic data only. No real securities are loaded yet, so there is nothing to fetch. |
+| 2026-12-28 | `C6` (`SIP-65`): added to Jira and the tracker (51 tasks). Loads NSE shares, ETFs, REITs and InvITs from Upstox's daily file. Instrument endpoints are limited to the approving admin once the source is approved. Tested with synthetic data only. |
