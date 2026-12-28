@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=30, ge=1, le=1440)
     refresh_token_expire_days: int = Field(default=7, ge=1, le=90)
     allow_public_registration: bool = False
+    # Read-only Upstox Analytics Token. Leave unset to keep the Upstox adapter off.
+    upstox_analytics_token: SecretStr | None = Field(default=None)
 
 
 @lru_cache(maxsize=1)

@@ -51,7 +51,8 @@
 | B4 | SIP-20 | Authentication, authorization and profile | 1 | P1 | Done | `B1, B2, B3`; PR #57 merged `565ed93` |
 | B5 | SIP-63 | Auth hardening: login rate limits and audit logs | 1 | P1 | To Do | `B4`; required before any deployment outside the owner's machine |
 | C1 | SIP-21 | Instrument/security master | 2 | P0 | In Progress | `A1, A2`; built on `feature/SIP-21-instrument-master`, spec in `docs/tasks/instruments.md`; awaiting owner review |
-| C2–C5 | SIP-22–SIP-25 | Market-data provider, ingestion, actions & quality | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
+| C2 | SIP-22 | Provider adapter and source registry | 2 | P0 | In Progress | `A2`; owner chose Upstox; built on `feature/SIP-22-source-registry`, spec in `docs/tasks/source-registry.md` |
+| C3–C5 | SIP-23–SIP-25 | Market-data ingestion, actions & quality | 2 | P0/P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
 | E6 | SIP-64 | Frontend stack: Tailwind, shadcn/ui, TanStack Router and generated API types | 3 | P2 | To Do | `B1, B3`; required before `E3` |
@@ -112,3 +113,4 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-27 | Clarification: `PR #57` contains only `SIP-20`. The `SIP-18` hotfix described in the 2026-12-10 entry (`6af51a0`, `51ce98c`) was merged separately in `PR #58` (`f9cdd1e`). |
 | 2026-12-28 | Added `B5` (`SIP-63`) and `E6` (`SIP-64`) to Jira, the tracker and this file (50 tasks). Epic `SIP-2` renamed to "B — Platform foundation". |
 | 2026-12-28 | `C1` (`SIP-21`): added permanent instrument IDs, dated ISIN/name/listing history, snapshot reconciliation with conflict reporting, and signed-in lookup, search and history endpoints. Tested with synthetic data only; no vendor source is connected. |
+| 2026-12-28 | `C2` (`SIP-22`): owner chose Upstox for daily and 15-minute prices, with NSE files as an option. Added the source registry, admin approval, rate limiter and Upstox adapter. Not yet called against the real service. Rule for `C3` onwards: `PERSONAL_ONLY` data may be shown only to the owner's account. |
