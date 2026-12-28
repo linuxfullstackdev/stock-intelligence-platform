@@ -1,13 +1,18 @@
 """Market Data FastAPI routers."""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from sip_platform.core.dependencies import ActorUserIdDep, DbSessionDep
 from sip_platform.domains._base import build_domain_status_router
 from sip_platform.domains.market_data.contracts import (
     DataSourceContract,
+    IngestionRunPage,
+    RunStatus,
     SourceApprovalRequest,
 )
+from sip_platform.domains.market_data.jobs import list_runs
 from sip_platform.domains.market_data.registry import SourceRegistryService
 from sip_platform.domains.market_data.service import MarketDataService
 
@@ -16,7 +21,23 @@ router = build_domain_status_router("market_data", MarketDataService)
 sources_router = APIRouter(prefix="/market_data/sources", tags=["Data Sources"])
 sources_admin_router = APIRouter(prefix="/market_data/sources", tags=["Data Sources"])
 
+runs_admin_router = APIRouter(prefix="/market_data/ingestion-runs", tags=["Data Sources"])
+
 _registry = SourceRegistryService()
+
+
+@runs_admin_router.get(
+    "", response_model=IngestionRunPage, operation_id="market_data_ingestion_runs"
+)
+def get_ingestion_runs(
+    session: DbSessionDep,
+    status: RunStatus | None = None,
+    source_id: Annotated[str | None, Query(max_length=64)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> IngestionRunPage:
+    """List price downloads and their errors. It returns counts, never prices."""
+    return list_runs(session, status=status, source_id=source_id, limit=limit, offset=offset)
 
 
 @sources_router.get(

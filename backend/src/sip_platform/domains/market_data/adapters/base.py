@@ -1,6 +1,8 @@
 """ProviderAdapter protocol and explicitly labeled SYNTHETIC dev/CI fixture stub."""
 
-from typing import Protocol
+from collections.abc import Iterator
+from datetime import date, datetime
+from typing import NamedTuple, Protocol
 
 from sip_platform.domains.market_data.contracts import (
     BarRequest,
@@ -11,6 +13,16 @@ from sip_platform.domains.market_data.contracts import (
 from sip_platform.shared_finance.provenance import FreshnessTier
 
 
+class RawResponse(NamedTuple):
+    """One provider response exactly as received, with the request that produced it."""
+
+    request_path: str
+    from_date: date
+    to_date: date
+    body: str
+    fetched_at: datetime
+
+
 class ProviderAdapter(Protocol):
     """Edge adapter contract preventing vendor schemas from leaking into domain services."""
 
@@ -18,8 +30,12 @@ class ProviderAdapter(Protocol):
         """Return source_registry licence metadata for this provider."""
         ...
 
-    def fetch_bars(self, request: BarRequest) -> tuple[MarketBarContract, ...]:
-        """Fetch normalized bars, oldest first, tagged with source and freshness metadata."""
+    def download(self, request: BarRequest) -> Iterator[RawResponse]:
+        """Yield raw responses, oldest period first, without interpreting them."""
+        ...
+
+    def parse(self, raw: RawResponse, request: BarRequest) -> tuple[MarketBarContract, ...]:
+        """Validate one response and return its bars, oldest first, with provenance."""
         ...
 
 
@@ -35,5 +51,8 @@ class SyntheticFixtureAdapter:
             retention_ttl_days=None,
         )
 
-    def fetch_bars(self, request: BarRequest) -> tuple[MarketBarContract, ...]:
-        raise NotImplementedError("Fixture ingestion runs in C2/C3.")
+    def download(self, request: BarRequest) -> Iterator[RawResponse]:
+        raise NotImplementedError("Synthetic bars come from test fixtures.")
+
+    def parse(self, raw: RawResponse, request: BarRequest) -> tuple[MarketBarContract, ...]:
+        raise NotImplementedError("Synthetic bars come from test fixtures.")

@@ -214,3 +214,21 @@ class InstrumentMasterPort(Protocol):
     ) -> InstrumentContract | None:
         """Resolve a symbol, today or on a past date, to its stable InstrumentContract."""
         ...
+
+    def get_instrument(self, session: Session, instrument_id: UUID) -> InstrumentContract:
+        """Return the current identity of an instrument."""
+        ...
+
+    def search(
+        self,
+        session: Session,
+        *,
+        query: str | None = None,
+        exchange: str | None = None,
+        security_type: SecurityType | None = None,
+        include_delisted: bool = False,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> InstrumentPage:
+        """Page through current listings. An instrument with several listings appears in each."""
+        ...

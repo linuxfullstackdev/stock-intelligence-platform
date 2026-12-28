@@ -1,20 +1,25 @@
-"""SQLAlchemy model for the data-source registry (SIP-22 / C2, ADR-004)."""
+"""SQLAlchemy models: source registry (SIP-22 / C2) and price ingestion (SIP-23 / C3)."""
 
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from uuid import UUID
+from decimal import Decimal
+from uuid import UUID, uuid4
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
+    Numeric,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -86,3 +91,124 @@ class DataSourceModel(Base):
     updated_at_utc: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utc_now, onupdate=_utc_now
     )
+
+
+class IngestionRunModel(Base):
+    """One attempt to fetch and store prices. Failed runs stay visible for follow-up."""
+
+    __tablename__ = "ingestion_runs"
+    __table_args__ = (
+        CheckConstraint("timeframe IN ('1d', '15m')", name="ck_ingestion_runs_timeframe"),
+        CheckConstraint(
+            "status IN ('RUNNING', 'SUCCEEDED', 'FAILED')", name="ck_ingestion_runs_status"
+        ),
+        CheckConstraint("from_date <= to_date", name="ck_ingestion_runs_dates"),
+        Index("ix_ingestion_runs_key", "source_id", "instrument_id", "timeframe", "to_date"),
+        Index("ix_ingestion_runs_started", "source_id", "started_at_utc"),
+    )
+
+    run_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    timeframe: Mapped[str] = mapped_column(String(8), nullable=False)
+    from_date: Mapped[date] = mapped_column(Date, nullable=False)
+    to_date: Mapped[date] = mapped_column(Date, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    inserted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    revised: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    unchanged: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    started_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at_utc: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RawPayloadModel(Base):
+    """A provider response exactly as received. Rows are never updated."""
+
+    __tablename__ = "raw_price_payloads"
+    __table_args__ = (
+        UniqueConstraint(
+            "source_id", "request_path", "body_sha256", name="uq_raw_price_payloads_content"
+        ),
+    )
+
+    payload_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    first_run_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("ingestion_runs.run_id", ondelete="RESTRICT"), nullable=False
+    )
+    request_path: Mapped[str] = mapped_column(String(255), nullable=False)
+    body_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    fetched_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class _PriceBarColumns:
+    """Columns shared by both price tables.
+
+    Bars are append-only. A corrected value becomes a new `revision`; the highest is current.
+    """
+
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), primary_key=True
+    )
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    freshness_tier: Mapped[str] = mapped_column(String(32), nullable=False)
+    # NUMERIC without a scale keeps exactly what the source sent.
+    open: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    high: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    low: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    close: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    volume: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    adjustment_basis: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_timestamp_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    ingested_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    payload_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("raw_price_payloads.payload_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+
+
+def _bar_checks(table: str, tier: str) -> tuple[CheckConstraint, ...]:
+    return (
+        CheckConstraint(f"freshness_tier IN ('{tier}', 'SYNTHETIC')", name=f"ck_{table}_tier"),
+        CheckConstraint(
+            "low > 0 AND high >= open AND high >= close AND low <= open AND low <= close",
+            name=f"ck_{table}_ohlc",
+        ),
+        CheckConstraint("volume >= 0", name=f"ck_{table}_volume"),
+        CheckConstraint("revision >= 1", name=f"ck_{table}_revision"),
+    )
+
+
+class PriceBarEodModel(_PriceBarColumns, Base):
+    """Daily bars. A TimescaleDB hypertable on PostgreSQL, one chunk per year."""
+
+    __tablename__ = "price_bars_eod"
+    __table_args__ = _bar_checks("price_bars_eod", "EOD")
+
+    trade_date_ist: Mapped[date] = mapped_column(Date, primary_key=True)
+
+
+class PriceBarIntraday15mModel(_PriceBarColumns, Base):
+    """15-minute bars. A TimescaleDB hypertable on PostgreSQL, one chunk per month."""
+
+    __tablename__ = "price_bars_intraday_15m"
+    __table_args__ = _bar_checks("price_bars_intraday_15m", "DELAYED_15M")
+
+    bar_start_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)

@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     allow_public_registration: bool = False
     # Read-only Upstox Analytics Token. Leave unset to keep the Upstox adapter off.
     upstox_analytics_token: SecretStr | None = Field(default=None)
+    # Scheduled price downloads stay off until the owner turns them on.
+    price_ingestion_enabled: bool = False
+    price_backfill_days_eod: int = Field(default=3653, ge=1, le=9000)
+    price_backfill_days_15m: int = Field(default=730, ge=1, le=1500)
 
 
 @lru_cache(maxsize=1)
