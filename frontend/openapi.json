@@ -1,0 +1,3161 @@
+{
+  "components": {
+    "schemas": {
+      "AdminUserUpdateRequest": {
+        "additionalProperties": false,
+        "description": "Admin-only role and activation management payload.",
+        "properties": {
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "roles": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/UserRole"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roles"
+          }
+        },
+        "title": "AdminUserUpdateRequest",
+        "type": "object"
+      },
+      "ApprovalStatus": {
+        "description": "Owner decision on a source. Only APPROVED sources may be fetched.",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REVOKED"
+        ],
+        "title": "ApprovalStatus",
+        "type": "string"
+      },
+      "AuditEvent": {
+        "description": "Account events kept in the security log.",
+        "enum": [
+          "SIGN_IN_SUCCEEDED",
+          "SIGN_IN_FAILED",
+          "SIGNED_OUT",
+          "REGISTERED",
+          "ROLES_CHANGED",
+          "ACCOUNT_ACTIVATED",
+          "ACCOUNT_DEACTIVATED"
+        ],
+        "title": "AuditEvent",
+        "type": "string"
+      },
+      "AuditEventContract": {
+        "description": "One log entry. `actor_user_id` is the administrator who made a change.",
+        "properties": {
+          "actor_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor User Id"
+          },
+          "event": {
+            "$ref": "#/components/schemas/AuditEvent"
+          },
+          "event_id": {
+            "format": "uuid",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "occurred_at_utc": {
+            "format": "date-time",
+            "title": "Occurred At Utc",
+            "type": "string"
+          },
+          "roles_after": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roles After"
+          },
+          "roles_before": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roles Before"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "required": [
+          "event_id",
+          "event",
+          "user_id",
+          "actor_user_id",
+          "roles_before",
+          "roles_after",
+          "occurred_at_utc"
+        ],
+        "title": "AuditEventContract",
+        "type": "object"
+      },
+      "AuditEventPage": {
+        "description": "Bounded page of the security log, newest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEventContract"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "AuditEventPage",
+        "type": "object"
+      },
+      "AuthSessionResponse": {
+        "description": "Combined authenticated user profile and issued token pair.",
+        "properties": {
+          "tokens": {
+            "$ref": "#/components/schemas/TokenPairResponse"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfileResponse"
+          }
+        },
+        "required": [
+          "user",
+          "tokens"
+        ],
+        "title": "AuthSessionResponse",
+        "type": "object"
+      },
+      "DataLayer": {
+        "description": "Distinct persistence and domain boundaries mandated by ADR-002 and REQ-082.",
+        "enum": [
+          "master_reference",
+          "raw_observation",
+          "normalized",
+          "derived",
+          "user_owned"
+        ],
+        "title": "DataLayer",
+        "type": "string"
+      },
+      "DataSourceContract": {
+        "description": "One registered feed. A provider with several feeds has one entry for each.",
+        "properties": {
+          "ai_use_allowed": {
+            "title": "Ai Use Allowed",
+            "type": "boolean"
+          },
+          "approval_status": {
+            "$ref": "#/components/schemas/ApprovalStatus"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "attribution_text": {
+            "minLength": 1,
+            "title": "Attribution Text",
+            "type": "string"
+          },
+          "coverage": {
+            "title": "Coverage",
+            "type": "string"
+          },
+          "fields_allowed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields Allowed",
+            "type": "array"
+          },
+          "freshness_tier": {
+            "$ref": "#/components/schemas/FreshnessTier"
+          },
+          "licence_type": {
+            "title": "Licence Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "permitted_use": {
+            "$ref": "#/components/schemas/PermittedUse"
+          },
+          "provider_id": {
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "rate_limits": {
+            "items": {
+              "$ref": "#/components/schemas/RateLimit"
+            },
+            "title": "Rate Limits",
+            "type": "array"
+          },
+          "retention_ttl_days": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Ttl Days"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "terms_checked_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Checked On"
+          },
+          "terms_note": {
+            "title": "Terms Note",
+            "type": "string"
+          },
+          "terms_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Url"
+          }
+        },
+        "required": [
+          "source_id",
+          "permitted_use",
+          "freshness_tier",
+          "attribution_text",
+          "provider_id",
+          "name",
+          "licence_type",
+          "terms_url",
+          "terms_note",
+          "coverage",
+          "fields_allowed",
+          "rate_limits",
+          "ai_use_allowed",
+          "approval_status",
+          "terms_checked_on",
+          "approved_at"
+        ],
+        "title": "DataSourceContract",
+        "type": "object"
+      },
+      "DependencyCheckResult": {
+        "description": "Sanitized dependency health check result (never exposes credentials or full URIs).",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DependencyState"
+          }
+        },
+        "required": [
+          "name",
+          "required",
+          "status",
+          "detail"
+        ],
+        "title": "DependencyCheckResult",
+        "type": "object"
+      },
+      "DependencyState": {
+        "description": "Per-dependency and aggregate service readiness states.",
+        "enum": [
+          "ok",
+          "degraded",
+          "unavailable",
+          "not_configured"
+        ],
+        "title": "DependencyState",
+        "type": "string"
+      },
+      "DomainStatusResponse": {
+        "description": "Uniform module health/boundary metadata returned by skeleton domain routers.",
+        "properties": {
+          "data_layers": {
+            "items": {
+              "$ref": "#/components/schemas/DataLayer"
+            },
+            "title": "Data Layers",
+            "type": "array"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "has_external_adapters": {
+            "title": "Has External Adapters",
+            "type": "boolean"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "display_name",
+          "phase",
+          "status",
+          "data_layers",
+          "has_external_adapters",
+          "summary"
+        ],
+        "title": "DomainStatusResponse",
+        "type": "object"
+      },
+      "FreshnessTier": {
+        "description": "Distinct market-data latency classifications that must never be mixed silently.",
+        "enum": [
+          "EOD",
+          "DELAYED_15M",
+          "LIVE",
+          "SYNTHETIC"
+        ],
+        "title": "FreshnessTier",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "description": "Liveness response schema for local checks and container probes.",
+        "properties": {
+          "display_timezone": {
+            "title": "Display Timezone",
+            "type": "string"
+          },
+          "domain_count": {
+            "title": "Domain Count",
+            "type": "integer"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "version",
+          "environment",
+          "display_timezone",
+          "domain_count"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "IngestionRunContract": {
+        "description": "What one run fetched and stored. It never contains prices.",
+        "properties": {
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "from_date": {
+            "format": "date",
+            "title": "From Date",
+            "type": "string"
+          },
+          "inserted": {
+            "minimum": 0.0,
+            "title": "Inserted",
+            "type": "integer"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "revised": {
+            "minimum": 0.0,
+            "title": "Revised",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "timeframe": {
+            "title": "Timeframe",
+            "type": "string"
+          },
+          "to_date": {
+            "format": "date",
+            "title": "To Date",
+            "type": "string"
+          },
+          "unchanged": {
+            "minimum": 0.0,
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "source_id",
+          "instrument_id",
+          "timeframe",
+          "from_date",
+          "to_date",
+          "status",
+          "inserted",
+          "revised",
+          "unchanged",
+          "error_code",
+          "error_message",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "IngestionRunContract",
+        "type": "object"
+      },
+      "IngestionRunPage": {
+        "description": "Bounded page of runs, newest first; `total` counts all matches.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IngestionRunContract"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "IngestionRunPage",
+        "type": "object"
+      },
+      "InstrumentContract": {
+        "description": "Stable instrument identity joined to one listing (symbols and names are mutable).",
+        "properties": {
+          "exchange": {
+            "default": "NSE",
+            "minLength": 1,
+            "title": "Exchange",
+            "type": "string"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "is_active": {
+            "default": true,
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "isin": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "minLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isin"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "security_type": {
+            "$ref": "#/components/schemas/SecurityType"
+          },
+          "series": {
+            "default": "",
+            "title": "Series",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ListingStatus",
+            "default": "ACTIVE"
+          },
+          "symbol": {
+            "minLength": 1,
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "symbol",
+          "security_type"
+        ],
+        "title": "InstrumentContract",
+        "type": "object"
+      },
+      "InstrumentHistory": {
+        "description": "Full identity history, each list ordered oldest first.",
+        "properties": {
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "isins": {
+            "items": {
+              "$ref": "#/components/schemas/IsinVersion"
+            },
+            "title": "Isins",
+            "type": "array"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ListingVersion"
+            },
+            "title": "Listings",
+            "type": "array"
+          },
+          "names": {
+            "items": {
+              "$ref": "#/components/schemas/NameVersion"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "security_type": {
+            "$ref": "#/components/schemas/SecurityType"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "security_type",
+          "is_synthetic",
+          "isins",
+          "names",
+          "listings"
+        ],
+        "title": "InstrumentHistory",
+        "type": "object"
+      },
+      "InstrumentPage": {
+        "description": "Bounded page of current listings; `total` counts all matches.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentContract"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "InstrumentPage",
+        "type": "object"
+      },
+      "IsinVersion": {
+        "description": "ISIN held by an instrument during one interval.",
+        "properties": {
+          "ingestion_timestamp": {
+            "format": "date-time",
+            "title": "Ingestion Timestamp",
+            "type": "string"
+          },
+          "isin": {
+            "title": "Isin",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_timestamp": {
+            "format": "date-time",
+            "title": "Source Timestamp",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "required": [
+          "valid_from",
+          "valid_to",
+          "source_id",
+          "source_timestamp",
+          "ingestion_timestamp",
+          "isin"
+        ],
+        "title": "IsinVersion",
+        "type": "object"
+      },
+      "ListingStatus": {
+        "description": "Trading state of one exchange listing.",
+        "enum": [
+          "ACTIVE",
+          "SUSPENDED",
+          "DELISTED"
+        ],
+        "title": "ListingStatus",
+        "type": "string"
+      },
+      "ListingVersion": {
+        "description": "Exchange listing details during one interval.",
+        "properties": {
+          "exchange": {
+            "title": "Exchange",
+            "type": "string"
+          },
+          "ingestion_timestamp": {
+            "format": "date-time",
+            "title": "Ingestion Timestamp",
+            "type": "string"
+          },
+          "series": {
+            "title": "Series",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_timestamp": {
+            "format": "date-time",
+            "title": "Source Timestamp",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ListingStatus"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "required": [
+          "valid_from",
+          "valid_to",
+          "source_id",
+          "source_timestamp",
+          "ingestion_timestamp",
+          "exchange",
+          "symbol",
+          "series",
+          "status"
+        ],
+        "title": "ListingVersion",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "additionalProperties": false,
+        "description": "Email/password authentication payload.",
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "NameVersion": {
+        "description": "Name held by an instrument during one interval.",
+        "properties": {
+          "ingestion_timestamp": {
+            "format": "date-time",
+            "title": "Ingestion Timestamp",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_timestamp": {
+            "format": "date-time",
+            "title": "Source Timestamp",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "required": [
+          "valid_from",
+          "valid_to",
+          "source_id",
+          "source_timestamp",
+          "ingestion_timestamp",
+          "name"
+        ],
+        "title": "NameVersion",
+        "type": "object"
+      },
+      "PermittedUse": {
+        "description": "Vendor licensing constraints tracked in source_registry (ADR-004).",
+        "enum": [
+          "PERSONAL_ONLY",
+          "COMMERCIAL",
+          "SYNTHETIC_DEV",
+          "UNCONFIRMED"
+        ],
+        "title": "PermittedUse",
+        "type": "string"
+      },
+      "ProfileUpdateRequest": {
+        "additionalProperties": false,
+        "description": "Self-service profile preferences update (cannot alter roles or active status).",
+        "properties": {
+          "ai_private_data_opt_in": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Private Data Opt In"
+          },
+          "default_statement_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StatementBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "preferred_exchange": {
+            "anyOf": [
+              {
+                "const": "NSE",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Exchange"
+          }
+        },
+        "title": "ProfileUpdateRequest",
+        "type": "object"
+      },
+      "QualityIssueContract": {
+        "description": "One kind of finding for one security, newest date first. It has no prices.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/QualityIssueKind"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "kind",
+          "count",
+          "dates"
+        ],
+        "title": "QualityIssueContract",
+        "type": "object"
+      },
+      "QualityIssueKind": {
+        "description": "What a data-quality report can find about one security.",
+        "enum": [
+          "NEVER_PRICED",
+          "OUT_OF_DATE",
+          "MISSING_DAYS",
+          "SHORT_DAYS",
+          "LARGE_MOVES"
+        ],
+        "title": "QualityIssueKind",
+        "type": "string"
+      },
+      "QualityIssuePage": {
+        "description": "Bounded page of findings from the newest report.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QualityIssueContract"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "report": {
+            "$ref": "#/components/schemas/QualityReportContract"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "report",
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "QualityIssuePage",
+        "type": "object"
+      },
+      "QualityReportContract": {
+        "description": "Totals of one feed's daily check. `weekdays_since` shows if a whole feed went quiet.",
+        "properties": {
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "corrected_bars": {
+            "title": "Corrected Bars",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "large_moves": {
+            "title": "Large Moves",
+            "type": "integer"
+          },
+          "latest_trading_day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Trading Day"
+          },
+          "missing_days": {
+            "title": "Missing Days",
+            "type": "integer"
+          },
+          "never_priced": {
+            "title": "Never Priced",
+            "type": "integer"
+          },
+          "out_of_date": {
+            "title": "Out Of Date",
+            "type": "integer"
+          },
+          "securities": {
+            "title": "Securities",
+            "type": "integer"
+          },
+          "short_days": {
+            "title": "Short Days",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "timeframe": {
+            "title": "Timeframe",
+            "type": "string"
+          },
+          "trading_days": {
+            "title": "Trading Days",
+            "type": "integer"
+          },
+          "weekdays_since": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekdays Since"
+          }
+        },
+        "required": [
+          "source_id",
+          "timeframe",
+          "checked_on",
+          "created_at",
+          "latest_trading_day",
+          "weekdays_since",
+          "securities",
+          "trading_days",
+          "never_priced",
+          "out_of_date",
+          "missing_days",
+          "short_days",
+          "large_moves",
+          "corrected_bars"
+        ],
+        "title": "QualityReportContract",
+        "type": "object"
+      },
+      "RateLimit": {
+        "description": "At most `max_requests` in any `per_seconds` window.",
+        "properties": {
+          "max_requests": {
+            "minimum": 1.0,
+            "title": "Max Requests",
+            "type": "integer"
+          },
+          "per_seconds": {
+            "minimum": 1.0,
+            "title": "Per Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_requests",
+          "per_seconds"
+        ],
+        "title": "RateLimit",
+        "type": "object"
+      },
+      "ReadinessReport": {
+        "description": "Aggregate readiness payload returned by `/health/ready`.",
+        "properties": {
+          "checked_at_ist": {
+            "title": "Checked At Ist",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyCheckResult"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DependencyState"
+          }
+        },
+        "required": [
+          "status",
+          "checked_at_ist",
+          "checks"
+        ],
+        "title": "ReadinessReport",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "additionalProperties": false,
+        "description": "Refresh-token rotation or logout revocation request.",
+        "properties": {
+          "refresh_token": {
+            "maxLength": 512,
+            "minLength": 16,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "additionalProperties": false,
+        "description": "Registration payload rejecting unexpected role/admin mass-assignment fields.",
+        "properties": {
+          "display_name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "display_name",
+          "password"
+        ],
+        "title": "RegisterRequest",
+        "type": "object"
+      },
+      "RunStatus": {
+        "description": "State of one ingestion run.",
+        "enum": [
+          "RUNNING",
+          "SUCCEEDED",
+          "FAILED"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "SecurityListRunContract": {
+        "description": "What one load of the security list changed, and what it could not apply.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "conflicts": {
+            "minimum": 0.0,
+            "title": "Conflicts",
+            "type": "integer"
+          },
+          "created": {
+            "minimum": 0.0,
+            "title": "Created",
+            "type": "integer"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "missing": {
+            "minimum": 0.0,
+            "title": "Missing",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "skipped": {
+            "minimum": 0.0,
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "unchanged": {
+            "minimum": 0.0,
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "updated": {
+            "minimum": 0.0,
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "source_id",
+          "status",
+          "as_of",
+          "created",
+          "updated",
+          "unchanged",
+          "conflicts",
+          "missing",
+          "skipped",
+          "details",
+          "error_code",
+          "error_message",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "SecurityListRunContract",
+        "type": "object"
+      },
+      "SecurityType": {
+        "description": "Distinct Indian capital-market instrument classifications (MASTER_BLUEPRINT Sec 2.1).",
+        "enum": [
+          "EQUITY",
+          "ETF",
+          "INDEX",
+          "MUTUAL_FUND",
+          "REIT_INVIT"
+        ],
+        "title": "SecurityType",
+        "type": "string"
+      },
+      "SourceApprovalRequest": {
+        "additionalProperties": false,
+        "description": "An admin's statement that they read the source's current terms.",
+        "properties": {
+          "confirms_terms_allow_use": {
+            "const": true,
+            "title": "Confirms Terms Allow Use",
+            "type": "boolean"
+          },
+          "terms_checked_on": {
+            "format": "date",
+            "title": "Terms Checked On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "terms_checked_on",
+          "confirms_terms_allow_use"
+        ],
+        "title": "SourceApprovalRequest",
+        "type": "object"
+      },
+      "StatementBasis": {
+        "description": "Financial statement reporting scope (never silently mixed in peer comparisons).",
+        "enum": [
+          "CONSOLIDATED",
+          "STANDALONE"
+        ],
+        "title": "StatementBasis",
+        "type": "string"
+      },
+      "TokenPairResponse": {
+        "description": "Issued access and refresh tokens (access JWT + rotatable opaque refresh token).",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in_seconds": {
+            "title": "Expires In Seconds",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "refresh_token",
+          "expires_in_seconds"
+        ],
+        "title": "TokenPairResponse",
+        "type": "object"
+      },
+      "UserProfileResponse": {
+        "description": "Public/self profile DTO omitting password_hash and internal credentials.",
+        "properties": {
+          "ai_private_data_opt_in": {
+            "title": "Ai Private Data Opt In",
+            "type": "boolean"
+          },
+          "created_at_ist": {
+            "title": "Created At Ist",
+            "type": "string"
+          },
+          "default_statement_basis": {
+            "$ref": "#/components/schemas/StatementBasis"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "display_timezone": {
+            "title": "Display Timezone",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "preferred_exchange": {
+            "title": "Preferred Exchange",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/UserRole"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "updated_at_ist": {
+            "title": "Updated At Ist",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "email",
+          "display_name",
+          "roles",
+          "is_active",
+          "preferred_exchange",
+          "default_statement_basis",
+          "ai_private_data_opt_in",
+          "display_timezone",
+          "created_at_ist",
+          "updated_at_ist"
+        ],
+        "title": "UserProfileResponse",
+        "type": "object"
+      },
+      "UserRole": {
+        "description": "Canonical platform roles defined across MASTER_BLUEPRINT.md Sec 1.2 and REQ-052.",
+        "enum": [
+          "investor_trader",
+          "learner",
+          "author_editor",
+          "admin"
+        ],
+        "title": "UserRole",
+        "type": "string"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Modular monolith API for Indian equity and mutual-fund research (SIP-20 / B4).",
+    "title": "Stock Intelligence Platform",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/academy/status": {
+      "get": {
+        "operationId": "academy_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Academy (LMS)"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/admin/audit-events": {
+      "get": {
+        "description": "Read the security log, newest first (admin role required).",
+        "operationId": "accounts_admin_audit_events",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "event",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AuditEvent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Event"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEventPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Audit Events",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/admin/users": {
+      "get": {
+        "description": "List all user accounts (admin role required).",
+        "operationId": "accounts_admin_list_users",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserProfileResponse"
+                  },
+                  "title": "Response Accounts Admin List Users",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin List Users",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/admin/users/{user_id}/roles": {
+      "patch": {
+        "description": "Update user roles or active flag (admin role required).",
+        "operationId": "accounts_admin_update_user",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Update User",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/auth/login": {
+      "post": {
+        "description": "Authenticate email/password credentials and return JWT + refresh token pair.",
+        "operationId": "accounts_login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/auth/logout": {
+      "post": {
+        "description": "Revoke submitted refresh token.",
+        "operationId": "accounts_logout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/auth/refresh": {
+      "post": {
+        "description": "Rotate refresh token cleanly (rejects expired or already-used tokens).",
+        "operationId": "accounts_refresh",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Tokens",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/auth/register": {
+      "post": {
+        "description": "Register bootstrap owner or least-privilege user when public registration is enabled.",
+        "operationId": "accounts_register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/me": {
+      "get": {
+        "description": "Return authenticated user profile.",
+        "operationId": "accounts_get_me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Profile",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      },
+      "patch": {
+        "description": "Update authenticated user's display name and preferences.",
+        "operationId": "accounts_update_me",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update My Profile",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/accounts_ops/status": {
+      "get": {
+        "operationId": "accounts_ops_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Accounts & Operations"
+        ]
+      }
+    },
+    "/api/v1/ai_research/status": {
+      "get": {
+        "operationId": "ai_research_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "AI Research"
+        ]
+      }
+    },
+    "/api/v1/domains": {
+      "get": {
+        "operationId": "list_domains",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Domains",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Domains",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/api/v1/fundamentals/status": {
+      "get": {
+        "operationId": "fundamentals_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Fundamental Research"
+        ]
+      }
+    },
+    "/api/v1/instruments": {
+      "get": {
+        "description": "Search current instrument listings.",
+        "operationId": "instruments_search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exchange",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exchange"
+            }
+          },
+          {
+            "in": "query",
+            "name": "security_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SecurityType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Security Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_delisted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Delisted",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Instruments",
+        "tags": [
+          "Instrument Master"
+        ]
+      }
+    },
+    "/api/v1/instruments/resolve": {
+      "get": {
+        "description": "Resolve an exchange/symbol (and optional series) to an instrument.",
+        "operationId": "instruments_resolve",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exchange",
+            "required": false,
+            "schema": {
+              "default": "NSE",
+              "title": "Exchange",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "series",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Series"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Instrument",
+        "tags": [
+          "Instrument Master"
+        ]
+      }
+    },
+    "/api/v1/instruments/status": {
+      "get": {
+        "operationId": "instruments_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Instrument Master"
+        ]
+      }
+    },
+    "/api/v1/instruments/{instrument_id}": {
+      "get": {
+        "description": "Return the current identity of an instrument.",
+        "operationId": "instruments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Instrument",
+        "tags": [
+          "Instrument Master"
+        ]
+      }
+    },
+    "/api/v1/instruments/{instrument_id}/history": {
+      "get": {
+        "description": "Return full ISIN, name, and listing history for an instrument.",
+        "operationId": "instruments_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Instrument History",
+        "tags": [
+          "Instrument Master"
+        ]
+      }
+    },
+    "/api/v1/journal/status": {
+      "get": {
+        "operationId": "journal_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Trade Journal"
+        ]
+      }
+    },
+    "/api/v1/market_data/data-quality/{source_id}": {
+      "get": {
+        "description": "Totals of the feed's newest data-quality check.",
+        "operationId": "market_data_quality_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityReportContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Quality Report",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/data-quality/{source_id}/issues": {
+      "get": {
+        "description": "Securities with findings in the newest check, and the dates. It returns no prices.",
+        "operationId": "market_data_quality_issues",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QualityIssueKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityIssuePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Quality Issues",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/ingestion-runs": {
+      "get": {
+        "description": "List price downloads and their errors. It returns counts, never prices.",
+        "operationId": "market_data_ingestion_runs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RunStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionRunPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ingestion Runs",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/ingestion-runs/security-list": {
+      "get": {
+        "description": "List loads of the security list with their conflicts, for the source's approver.",
+        "operationId": "market_data_security_list_runs",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecurityListRunContract"
+                  },
+                  "title": "Response Market Data Security List Runs",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Security List Runs",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/sources": {
+      "get": {
+        "description": "List all registered data sources.",
+        "operationId": "data_sources_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DataSourceContract"
+                  },
+                  "title": "Response Data Sources List",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sources",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/sources/{source_id}": {
+      "get": {
+        "description": "Get one registered data source by ID.",
+        "operationId": "data_sources_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Source",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/sources/{source_id}/approve": {
+      "post": {
+        "description": "Approve a data source after checking its terms.",
+        "operationId": "data_sources_approve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Source",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/sources/{source_id}/revoke": {
+      "post": {
+        "description": "Revoke approval for a data source.",
+        "operationId": "data_sources_revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataSourceContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Source",
+        "tags": [
+          "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/status": {
+      "get": {
+        "operationId": "market_data_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Market Data & Corporate Actions"
+        ]
+      }
+    },
+    "/api/v1/mutual_funds/status": {
+      "get": {
+        "operationId": "mutual_funds_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Mutual Fund Screener"
+        ]
+      }
+    },
+    "/api/v1/portfolio/status": {
+      "get": {
+        "operationId": "portfolio_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Portfolio"
+        ]
+      }
+    },
+    "/api/v1/screener/status": {
+      "get": {
+        "operationId": "screener_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Stock Screener"
+        ]
+      }
+    },
+    "/api/v1/technicals/status": {
+      "get": {
+        "operationId": "technicals_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Technical Analysis"
+        ]
+      }
+    },
+    "/api/v1/trading_lab/status": {
+      "get": {
+        "operationId": "trading_lab_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Domain Status",
+        "tags": [
+          "Trading Lab"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_check",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "Platform"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "readiness_check",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Readiness Check",
+        "tags": [
+          "Platform"
+        ]
+      }
+    }
+  }
+}
