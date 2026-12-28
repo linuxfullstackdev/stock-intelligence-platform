@@ -166,6 +166,60 @@ class SecurityListRunContract(BaseModel):
     finished_at: datetime
 
 
+class QualityIssueKind(StrEnum):
+    """What a data-quality report can find about one security."""
+
+    NEVER_PRICED = "NEVER_PRICED"
+    OUT_OF_DATE = "OUT_OF_DATE"
+    MISSING_DAYS = "MISSING_DAYS"
+    SHORT_DAYS = "SHORT_DAYS"
+    LARGE_MOVES = "LARGE_MOVES"
+
+
+class QualityReportContract(BaseModel):
+    """Totals of one feed's daily check. `weekdays_since` shows if a whole feed went quiet."""
+
+    model_config = ConfigDict(frozen=True)
+
+    source_id: str
+    timeframe: str
+    checked_on: date
+    created_at: datetime
+    latest_trading_day: date | None
+    weekdays_since: int | None
+    securities: int
+    trading_days: int
+    never_priced: int
+    out_of_date: int
+    missing_days: int
+    short_days: int
+    large_moves: int
+    corrected_bars: int
+
+
+class QualityIssueContract(BaseModel):
+    """One kind of finding for one security, newest date first. It has no prices."""
+
+    model_config = ConfigDict(frozen=True)
+
+    instrument_id: UUID
+    kind: QualityIssueKind
+    count: int
+    dates: tuple[date, ...]
+
+
+class QualityIssuePage(BaseModel):
+    """Bounded page of findings from the newest report."""
+
+    model_config = ConfigDict(frozen=True)
+
+    report: QualityReportContract
+    items: tuple[QualityIssueContract, ...]
+    total: int = Field(ge=0)
+    limit: int
+    offset: int
+
+
 class IngestionRunPage(BaseModel):
     """Bounded page of runs, newest first; `total` counts all matches."""
 

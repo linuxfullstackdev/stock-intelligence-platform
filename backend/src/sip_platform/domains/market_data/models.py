@@ -8,6 +8,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    ARRAY,
     JSON,
     BigInteger,
     Boolean,
@@ -242,3 +243,60 @@ class PriceBarIntraday15mModel(_PriceBarColumns, Base):
     __table_args__ = _bar_checks("price_bars_intraday_15m", "DELAYED_15M")
 
     bar_start_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+
+
+class QualityReportModel(Base):
+    """Totals of one feed's data-quality check on one day (C5)."""
+
+    __tablename__ = "data_quality_reports"
+    __table_args__ = (
+        UniqueConstraint("source_id", "checked_on", name="uq_data_quality_reports_day"),
+        CheckConstraint("timeframe IN ('1d', '15m')", name="ck_data_quality_reports_timeframe"),
+    )
+
+    report_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    timeframe: Mapped[str] = mapped_column(String(8), nullable=False)
+    checked_on: Mapped[date] = mapped_column(Date, nullable=False)
+    created_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    latest_trading_day: Mapped[date | None] = mapped_column(Date, nullable=True)
+    weekdays_since: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    securities: Mapped[int] = mapped_column(Integer, nullable=False)
+    trading_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    never_priced: Mapped[int] = mapped_column(Integer, nullable=False)
+    out_of_date: Mapped[int] = mapped_column(Integer, nullable=False)
+    missing_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    short_days: Mapped[int] = mapped_column(Integer, nullable=False)
+    large_moves: Mapped[int] = mapped_column(Integer, nullable=False)
+    corrected_bars: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class QualityIssueModel(Base):
+    """One kind of finding for one security in one report, with every date."""
+
+    __tablename__ = "data_quality_issues"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('NEVER_PRICED', 'OUT_OF_DATE', 'MISSING_DAYS', 'SHORT_DAYS', 'LARGE_MOVES')",
+            name="ck_data_quality_issues_kind",
+        ),
+        CheckConstraint("count > 0", name="ck_data_quality_issues_count"),
+    )
+
+    report_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("data_quality_reports.report_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    kind: Mapped[str] = mapped_column(String(16), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
+    dates: Mapped[list[date]] = mapped_column(
+        ARRAY(Date).with_variant(JSON(), "sqlite"), nullable=False
+    )

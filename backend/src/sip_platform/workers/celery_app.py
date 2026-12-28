@@ -7,6 +7,7 @@ from sip_platform.core.config import Settings, get_settings
 INGESTION_QUEUE = "ingestion"
 PRICE_TASK = "sip_platform.workers.ingest_prices"
 PRICE_INTERVAL_SECONDS = 30 * 60
+QUALITY_TASK = "sip_platform.workers.check_data_quality"
 
 
 def create_celery_app(settings: Settings | None = None) -> Any:
@@ -36,7 +37,13 @@ def create_celery_app(settings: Settings | None = None) -> Any:
                 "schedule": PRICE_INTERVAL_SECONDS,
                 # Missed runs must not pile up: each run already catches up on its own.
                 "options": {"expires": PRICE_INTERVAL_SECONDS},
-            }
+            },
+            # Only database work, so the general worker runs it. It reports once a day.
+            "check-data-quality": {
+                "task": QUALITY_TASK,
+                "schedule": PRICE_INTERVAL_SECONDS,
+                "options": {"expires": PRICE_INTERVAL_SECONDS},
+            },
         },
     )
 
@@ -51,6 +58,13 @@ def create_celery_app(settings: Settings | None = None) -> Any:
         return ingest_prices_once(resolved)
 
     worker_app.task(name=PRICE_TASK)(_ingest_prices)
+
+    def _check_data_quality() -> str:
+        from sip_platform.workers.price_ingestion import check_quality_once
+
+        return check_quality_once(resolved)
+
+    worker_app.task(name=QUALITY_TASK)(_check_data_quality)
 
     return worker_app
 
