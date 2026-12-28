@@ -24,6 +24,7 @@ from sip_platform.domains.market_data.errors import SourceNotApprovedError
 from sip_platform.domains.market_data.ingestion import ingest_prices, next_range, run_to_contract
 from sip_platform.domains.market_data.models import IngestionRunModel
 from sip_platform.domains.market_data.providers import open_upstox
+from sip_platform.domains.market_data.security_list import load_if_due
 from sip_platform.shared_finance.timezones import IST_ZONE, to_ist
 
 _log = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ def run_price_job(
             return JobSummary("already_running")
         succeeded = failed = 0
         outcome = "finished"
+        load_if_due(session_factory, instruments, client, now=now)
         with session_factory() as session:
             targets = _targets(session, instruments)
         for source_id, timeframe in _FEEDS:

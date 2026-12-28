@@ -24,6 +24,7 @@ class TestSourceRegistryMigration(PostgresTestCase):
                 ("synthetic_dev_fixture", "SYNTHETIC", "APPROVED"),
                 ("upstox_15m", "DELAYED_15M", "PENDING"),
                 ("upstox_eod", "EOD", "PENDING"),
+                ("upstox_instruments", "EOD", "PENDING"),
             ],
         )
         self.assertFalse(any(r.ai_use_allowed for r in rows))

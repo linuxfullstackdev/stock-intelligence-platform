@@ -48,8 +48,7 @@ download changes nothing, a correction never erases the old value, and every bar
 - `GET /api/v1/market_data/ingestion-runs` lists runs and errors for admins. It has no prices.
 
 ## Known limits
-- No real securities are loaded. The instrument master holds none until a source for the NSE
-  security list is connected, so the job finds nothing to fetch.
+- The job has nothing to fetch until the NSE security list is loaded (C6, `security-list.md`).
 - Prices are requested by today's ISIN. Whether Upstox returns history from before an ISIN change
   is unknown.
 - Bars carry adjustment basis `UNCONFIRMED` and must not be used for returns (C4).

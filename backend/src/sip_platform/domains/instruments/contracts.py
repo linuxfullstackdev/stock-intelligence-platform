@@ -232,3 +232,9 @@ class InstrumentMasterPort(Protocol):
     ) -> InstrumentPage:
         """Page through current listings. An instrument with several listings appears in each."""
         ...
+
+    def apply_snapshot(
+        self, session: Session, snapshot: InstrumentSnapshot
+    ) -> ReconciliationReport:
+        """Reconcile a source's list. The caller commits."""
+        ...

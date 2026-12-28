@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sip_platform import __version__
 from sip_platform.core.config import Settings, get_settings
 from sip_platform.core.database import create_session_factory
+from sip_platform.core.dependencies import DbSessionDep
 from sip_platform.core.exceptions import (
     AuthenticationError,
     AuthorizationError,
@@ -40,6 +41,7 @@ from sip_platform.domains.market_data.router import (
     sources_admin_router,
     sources_router,
 )
+from sip_platform.domains.market_data.security_list import require_instrument_viewer
 from sip_platform.domains.mutual_funds.router import router as mutual_funds_router
 from sip_platform.domains.portfolio.router import router as portfolio_router
 from sip_platform.domains.screener.router import router as screener_router
@@ -188,9 +190,15 @@ def create_app(
     ) -> None:
         request.state.actor_user_id = principal.user_id
 
+    def _require_instrument_viewer(
+        principal: Annotated[UserPrincipalContract, Depends(get_current_principal)],
+        session: DbSessionDep,
+    ) -> None:
+        require_instrument_viewer(session, principal.user_id)
+
     api_router.include_router(
         instruments_data_router,
-        dependencies=[Depends(get_current_principal)],
+        dependencies=[Depends(_require_instrument_viewer)],
     )
     api_router.include_router(
         sources_router,

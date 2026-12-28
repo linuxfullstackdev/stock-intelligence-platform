@@ -10,10 +10,12 @@ from sip_platform.domains.market_data.contracts import (
     DataSourceContract,
     IngestionRunPage,
     RunStatus,
+    SecurityListRunContract,
     SourceApprovalRequest,
 )
 from sip_platform.domains.market_data.jobs import list_runs
 from sip_platform.domains.market_data.registry import SourceRegistryService
+from sip_platform.domains.market_data.security_list import list_loads
 from sip_platform.domains.market_data.service import MarketDataService
 
 router = build_domain_status_router("market_data", MarketDataService)
@@ -38,6 +40,20 @@ def get_ingestion_runs(
 ) -> IngestionRunPage:
     """List price downloads and their errors. It returns counts, never prices."""
     return list_runs(session, status=status, source_id=source_id, limit=limit, offset=offset)
+
+
+@runs_admin_router.get(
+    "/security-list",
+    response_model=tuple[SecurityListRunContract, ...],
+    operation_id="market_data_security_list_runs",
+)
+def get_security_list_runs(
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> tuple[SecurityListRunContract, ...]:
+    """List loads of the security list with their conflicts, for the source's approver."""
+    return list_loads(session, viewer_user_id=actor_user_id, limit=limit)
 
 
 @sources_router.get(

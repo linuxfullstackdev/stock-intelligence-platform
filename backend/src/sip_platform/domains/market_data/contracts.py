@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal, Protocol, Self
+from typing import Any, Literal, Protocol, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -142,6 +142,28 @@ class IngestionRunContract(BaseModel):
     error_message: str | None
     started_at: datetime
     finished_at: datetime | None
+
+
+class SecurityListRunContract(BaseModel):
+    """What one load of the security list changed, and what it could not apply."""
+
+    model_config = ConfigDict(frozen=True)
+
+    run_id: UUID
+    source_id: str
+    status: RunStatus
+    as_of: date | None
+    created: int = Field(ge=0)
+    updated: int = Field(ge=0)
+    unchanged: int = Field(ge=0)
+    conflicts: int = Field(ge=0)
+    missing: int = Field(ge=0)
+    skipped: int = Field(ge=0)
+    details: dict[str, Any]
+    error_code: str | None
+    error_message: str | None
+    started_at: datetime
+    finished_at: datetime
 
 
 class IngestionRunPage(BaseModel):

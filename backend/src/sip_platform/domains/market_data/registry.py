@@ -77,6 +77,13 @@ class SourceRegistryService:
             )
         return source
 
+    def hold_approval(self, session: Session, source_id: str) -> None:
+        """Check approval and make a revocation wait until this transaction ends."""
+        session.get(
+            DataSourceModel, source_id, with_for_update={"read": True}, populate_existing=True
+        )
+        self.require_approved(session, source_id)
+
     def approve(
         self,
         session: Session,
