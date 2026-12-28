@@ -1,19 +1,14 @@
 """PostgreSQL migration and constraint tests for the instrument master (SIP-21 / C1).
 
-SQLite has no exclusion constraints, so these need a real server. Set SIP_TEST_POSTGRES_URL to
-run them, as CI does. They create and drop their own temporary database and touch no other.
+SQLite has no exclusion constraints, so these need a real server. See tests/postgres_case.py.
 """
 
-import os
 import unittest
 from datetime import UTC, date, datetime
-from pathlib import Path
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from alembic import command
-from alembic.config import Config
-from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 
@@ -25,9 +20,8 @@ from sip_platform.domains.instruments.models import (
 )
 from sip_platform.domains.instruments.reconciliation import reconcile_snapshot
 from tests.instrument_fixtures import DAY_1, DAY_2, DAY_3, ISIN_A, ISIN_B, row, snapshot
+from tests.postgres_case import PostgresTestCase
 
-_SERVER_URL = os.environ.get("SIP_TEST_POSTGRES_URL")
-_MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 _TABLES = {
     "instruments",
     "instrument_isins",
@@ -38,38 +32,8 @@ _TABLES = {
 _STAMP = datetime(2026, 1, 5, 12, 30, tzinfo=UTC)
 
 
-@unittest.skipUnless(_SERVER_URL, "SIP_TEST_POSTGRES_URL is not set")
-class TestInstrumentMigrationOnPostgres(unittest.TestCase):
+class TestInstrumentMigrationOnPostgres(PostgresTestCase):
     """The migration must match the models and reject history that overlaps."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        assert _SERVER_URL is not None
-        server = create_engine(_SERVER_URL, isolation_level="AUTOCOMMIT")
-        cls.addClassCleanup(server.dispose)
-        name = f"sip_test_{uuid4().hex}"
-        with server.connect() as connection:
-            connection.execute(text(f'CREATE DATABASE "{name}"'))
-        cls.addClassCleanup(cls._drop_database, server, name)
-
-        url = make_url(_SERVER_URL).set(database=name)
-        cls.config = Config()
-        cls.config.set_main_option("script_location", str(_MIGRATIONS))
-        cls.config.set_main_option(
-            "sqlalchemy.url", url.render_as_string(hide_password=False).replace("%", "%%")
-        )
-        command.upgrade(cls.config, "head")
-        cls.engine = create_engine(url)
-        cls.addClassCleanup(cls.engine.dispose)
-
-    @staticmethod
-    def _drop_database(server, name: str) -> None:  # type: ignore[no-untyped-def]
-        with server.connect() as connection:
-            connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
-
-    def setUp(self) -> None:
-        self.session = Session(self.engine)
-        self.addCleanup(self.session.close)  # Never committed, so each test starts empty.
 
     def _instrument(self) -> UUID:
         instrument = InstrumentModel(security_type="EQUITY", is_synthetic=True)

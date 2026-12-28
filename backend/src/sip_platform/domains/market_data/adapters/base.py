@@ -3,6 +3,7 @@
 from typing import Protocol
 
 from sip_platform.domains.market_data.contracts import (
+    BarRequest,
     DataSourceLicenceContract,
     MarketBarContract,
     PermittedUse,
@@ -17,8 +18,8 @@ class ProviderAdapter(Protocol):
         """Return source_registry licence metadata for this provider."""
         ...
 
-    def fetch_daily_bars(self, symbol: str) -> tuple[MarketBarContract, ...]:
-        """Fetch raw-normalized daily bars tagged with source and freshness metadata."""
+    def fetch_bars(self, request: BarRequest) -> tuple[MarketBarContract, ...]:
+        """Fetch normalized bars, oldest first, tagged with source and freshness metadata."""
         ...
 
 
@@ -34,5 +35,5 @@ class SyntheticFixtureAdapter:
             retention_ttl_days=None,
         )
 
-    def fetch_daily_bars(self, symbol: str) -> tuple[MarketBarContract, ...]:
+    def fetch_bars(self, request: BarRequest) -> tuple[MarketBarContract, ...]:
         raise NotImplementedError("Fixture ingestion runs in C2/C3.")

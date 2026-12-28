@@ -112,14 +112,15 @@ Lint, types and repo checks (CI runs all of these):
 
 # Data rules
 Sources:
-- No live vendor is approved. Task C2 is gated on the owner choosing one and its terms.
+- The owner chose Upstox for daily and 15-minute prices (2026-12-28), personal use only. NSE files
+  are an option, but their terms are unread. A source works only once an admin approves it.
 - Direction: official NSE end-of-day files, AMFI NAV files, and personal broker or licensed
   APIs within their written terms. No scraping.
 - Until then use only fixtures labelled `SYNTHETIC`.
 
 API limits:
-- None are recorded yet. Never guess one. Each source's limit, permitted use, retention and
-  attribution go in the `source_registry` table (planned in C2), and adapters obey them.
+- Never guess one. Each source's limit, permitted use, retention and attribution are in the
+  `source_registry` table (seeded by migration `20261228_0003`), and adapters obey them.
 
 Historical data storage (planned in ADR-003; no market-data tables exist yet):
 - TimescaleDB hypertables `price_bars_eod` (10+ years, 1-year chunks) and
@@ -164,8 +165,9 @@ How each formula is verified:
 # Current status (2026-12-27)
 `docs/planning/CHECKPOINT.md` and Jira are the live record. Update this when a task changes.
 - Done: A1-A3 governance, B1 skeleton, B2 Docker setup (with the SIP-18 fix), B3 CI, B4 auth, roles and profile.
-- In review: C1 instrument master (schema, reconciliation, lookup API; synthetic data only).
-- Not started: C2-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
+- In review: C1 instrument master (schema, reconciliation, lookup API; synthetic data only) and
+  C2 source registry with the Upstox adapter (never called against the real service).
+- Not started: C3-C5 market data, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
 - 10 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
 - Follow-ups: B5 (SIP-63) login rate limits and audit logs before any deployment off this machine;

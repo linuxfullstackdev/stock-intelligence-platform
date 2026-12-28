@@ -9,6 +9,7 @@ from sip_platform.core.config import get_settings
 from sip_platform.core.database import Base, create_db_engine
 from sip_platform.domains.accounts_ops import models as _accounts_models  # noqa: F401
 from sip_platform.domains.instruments import models as _instrument_models  # noqa: F401
+from sip_platform.domains.market_data import models as _market_data_models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

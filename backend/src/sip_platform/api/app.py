@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import asdict
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
@@ -22,14 +22,20 @@ from sip_platform.core.exceptions import (
 from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer
 from sip_platform.core.readiness import DependencyState, ReadinessReport, evaluate_readiness
 from sip_platform.domains.academy.router import router as academy_router
-from sip_platform.domains.accounts_ops.dependencies import get_current_principal
+from sip_platform.domains.accounts_ops.contracts import UserPrincipalContract, UserRole
+from sip_platform.domains.accounts_ops.dependencies import (
+    get_current_principal,
+    require_roles,
+)
 from sip_platform.domains.accounts_ops.router import router as accounts_ops_router
 from sip_platform.domains.ai_research.router import router as ai_research_router
 from sip_platform.domains.fundamentals.router import router as fundamentals_router
 from sip_platform.domains.instruments.router import data_router as instruments_data_router
 from sip_platform.domains.instruments.router import router as instruments_router
 from sip_platform.domains.journal.router import router as journal_router
+from sip_platform.domains.market_data.errors import SourceNotApprovedError
 from sip_platform.domains.market_data.router import router as market_data_router
+from sip_platform.domains.market_data.router import sources_admin_router, sources_router
 from sip_platform.domains.mutual_funds.router import router as mutual_funds_router
 from sip_platform.domains.portfolio.router import router as portfolio_router
 from sip_platform.domains.screener.router import router as screener_router
@@ -102,6 +108,13 @@ def _register_domain_exception_handlers(application: FastAPI) -> None:
             content={"error": exc.code, "detail": exc.message},
         )
 
+    @application.exception_handler(SourceNotApprovedError)
+    def _handle_source_not_approved(_request: Request, exc: SourceNotApprovedError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"error": exc.code, "detail": exc.message},
+        )
+
 
 def create_app(
     settings: Settings | None = None,
@@ -165,9 +178,23 @@ def create_app(
     for domain_router in _DOMAIN_ROUTERS:
         api_router.include_router(domain_router)
 
+    def _require_admin_actor(
+        request: Request,
+        principal: Annotated[UserPrincipalContract, Depends(require_roles(UserRole.ADMIN))],
+    ) -> None:
+        request.state.actor_user_id = principal.user_id
+
     api_router.include_router(
         instruments_data_router,
         dependencies=[Depends(get_current_principal)],
+    )
+    api_router.include_router(
+        sources_router,
+        dependencies=[Depends(get_current_principal)],
+    )
+    api_router.include_router(
+        sources_admin_router,
+        dependencies=[Depends(_require_admin_actor)],
     )
 
     application.include_router(api_router)
