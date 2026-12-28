@@ -63,3 +63,19 @@ class RefreshTokenModel(Base):
     )
 
     user: Mapped[UserModel] = relationship(back_populates="refresh_tokens")
+
+
+class AuditEventModel(Base):
+    """One security event. No foreign keys, so the history outlives a deleted account."""
+
+    __tablename__ = "audit_events"
+
+    event_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    event: Mapped[str] = mapped_column(String(32), nullable=False)
+    user_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), index=True, nullable=True)
+    actor_user_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    roles_before: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    roles_after: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    occurred_at_utc: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), index=True, nullable=False
+    )

@@ -18,9 +18,11 @@ from sip_platform.core.exceptions import (
     AuthorizationError,
     ConflictError,
     NotFoundError,
+    RateLimitedError,
     ValidationError,
 )
 from sip_platform.core.layers import DOMAIN_REGISTRY, DataLayer
+from sip_platform.core.rate_limit import RateLimiter
 from sip_platform.core.readiness import DependencyState, ReadinessReport, evaluate_readiness
 from sip_platform.domains.academy.router import router as academy_router
 from sip_platform.domains.accounts_ops.contracts import UserPrincipalContract, UserRole
@@ -94,6 +96,14 @@ def _register_domain_exception_handlers(application: FastAPI) -> None:
             content={"error": exc.code, "detail": exc.message},
         )
 
+    @application.exception_handler(RateLimitedError)
+    def _handle_rate_limited(_request: Request, exc: RateLimitedError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            content={"error": exc.code, "detail": exc.message},
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        )
+
     @application.exception_handler(ConflictError)
     def _handle_conflict(_request: Request, exc: ConflictError) -> JSONResponse:
         return JSONResponse(
@@ -143,6 +153,7 @@ def create_app(
     )
     application.state.settings = resolved
     application.state.session_factory = resolved_factory
+    application.state.rate_limiter = RateLimiter(resolved.redis_url)
     _register_domain_exception_handlers(application)
 
     @application.get(

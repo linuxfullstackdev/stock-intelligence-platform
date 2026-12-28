@@ -170,8 +170,8 @@ How each formula is verified:
 - Not started: C4 corporate actions, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
 - 10 of 12 domains are skeletons, and the frontend is a placeholder page with no login screen.
-- Follow-ups: B5 (SIP-63) login rate limits and audit logs before any deployment off this machine;
-  E6 (SIP-64) Tailwind, shadcn/ui, TanStack Router and generated API types before E3.
+- In progress: B5 (SIP-63) sign-in limits and security log, needed before any deployment.
+- Follow-up: E6 (SIP-64) Tailwind, shadcn/ui, TanStack Router and generated API types before E3.
 
 # Document index
 Always, before any work:

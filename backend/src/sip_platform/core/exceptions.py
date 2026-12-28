@@ -29,6 +29,16 @@ class AuthenticationError(DomainError):
     code = "authentication_error"
 
 
+class RateLimitedError(DomainError):
+    """Raised when a caller has made too many requests and must wait."""
+
+    code = "rate_limited"
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("Too many attempts. Please wait and try again.")
+        self.retry_after_seconds = retry_after_seconds
+
+
 class ConflictError(DomainError):
     """Raised when creating or updating state conflicts with an existing record."""
 

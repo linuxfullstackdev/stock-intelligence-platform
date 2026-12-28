@@ -1,6 +1,7 @@
 """Accounts, RBAC, and profile public contracts (Phase 1 B4 & Phase 10 M1)."""
 
 import re
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal, Protocol
 from uuid import UUID
@@ -131,6 +132,43 @@ class AdminUserUpdateRequest(BaseModel):
 
     roles: tuple[UserRole, ...] | None = Field(default=None, min_length=1)
     is_active: bool | None = None
+
+
+class AuditEvent(StrEnum):
+    """Account events kept in the security log."""
+
+    SIGN_IN_SUCCEEDED = "SIGN_IN_SUCCEEDED"
+    SIGN_IN_FAILED = "SIGN_IN_FAILED"
+    SIGNED_OUT = "SIGNED_OUT"
+    REGISTERED = "REGISTERED"
+    ROLES_CHANGED = "ROLES_CHANGED"
+    ACCOUNT_ACTIVATED = "ACCOUNT_ACTIVATED"
+    ACCOUNT_DEACTIVATED = "ACCOUNT_DEACTIVATED"
+
+
+class AuditEventContract(BaseModel):
+    """One log entry. `actor_user_id` is the administrator who made a change."""
+
+    model_config = ConfigDict(frozen=True)
+
+    event_id: UUID
+    event: AuditEvent
+    user_id: UUID | None
+    actor_user_id: UUID | None
+    roles_before: tuple[str, ...] | None
+    roles_after: tuple[str, ...] | None
+    occurred_at_utc: datetime
+
+
+class AuditEventPage(BaseModel):
+    """Bounded page of the security log, newest first."""
+
+    model_config = ConfigDict(frozen=True)
+
+    items: tuple[AuditEventContract, ...]
+    total: int = Field(ge=0)
+    limit: int
+    offset: int
 
 
 class AccountsOpsPort(Protocol):

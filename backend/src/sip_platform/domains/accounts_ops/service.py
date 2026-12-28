@@ -18,8 +18,10 @@ from sip_platform.core.exceptions import (
     ValidationError,
 )
 from sip_platform.domains._base import BaseDomainService
+from sip_platform.domains.accounts_ops import audit
 from sip_platform.domains.accounts_ops.contracts import (
     AdminUserUpdateRequest,
+    AuditEvent,
     AuthSessionResponse,
     LoginRequest,
     ProfileUpdateRequest,
@@ -147,6 +149,7 @@ class AccountsOpsService(BaseDomainService):
             raise ConflictError("An account with that email already exists.") from exc
 
         tokens = self._issue_session_tokens(session, user, settings)
+        audit.record(session, AuditEvent.REGISTERED, user_id=user.user_id)
         session.commit()
         session.refresh(user)
         return AuthSessionResponse(user=_to_profile_response(user, settings), tokens=tokens)
@@ -161,12 +164,17 @@ class AccountsOpsService(BaseDomainService):
         user = session.scalar(select(UserModel).where(UserModel.email == payload.email))
         if user is None:
             verify_password(payload.password, _DUMMY_ARGON2_HASH)
+            audit.record(session, AuditEvent.SIGN_IN_FAILED, user_id=None)
+            session.commit()
             raise AuthenticationError("Invalid email or password.")
 
         if not verify_password(payload.password, user.password_hash) or not user.is_active:
+            audit.record(session, AuditEvent.SIGN_IN_FAILED, user_id=user.user_id)
+            session.commit()
             raise AuthenticationError("Invalid email or password.")
 
         tokens = self._issue_session_tokens(session, user, settings)
+        audit.record(session, AuditEvent.SIGN_IN_SUCCEEDED, user_id=user.user_id)
         session.commit()
         return AuthSessionResponse(user=_to_profile_response(user, settings), tokens=tokens)
 
@@ -179,7 +187,9 @@ class AccountsOpsService(BaseDomainService):
         """Rotate an active single-use refresh token, rejecting expired or reused tokens."""
         token_digest = hash_refresh_token(raw_refresh_token)
         record = session.scalar(
-            select(RefreshTokenModel).where(RefreshTokenModel.token_hash == token_digest)
+            select(RefreshTokenModel)
+            .where(RefreshTokenModel.token_hash == token_digest)
+            .with_for_update()  # Two requests at once must not both use it.
         )
         now = datetime.now(tz=UTC)
         if (
@@ -202,10 +212,13 @@ class AccountsOpsService(BaseDomainService):
         """Revoke the submitted refresh token idempotently."""
         token_digest = hash_refresh_token(raw_refresh_token)
         record = session.scalar(
-            select(RefreshTokenModel).where(RefreshTokenModel.token_hash == token_digest)
+            select(RefreshTokenModel)
+            .where(RefreshTokenModel.token_hash == token_digest)
+            .with_for_update()  # Two requests at once must not both use it.
         )
         if record is not None and record.revoked_at_utc is None:
             record.revoked_at_utc = datetime.now(tz=UTC)
+            audit.record(session, AuditEvent.SIGNED_OUT, user_id=record.user_id)
             session.commit()
 
     def resolve_principal(
@@ -276,7 +289,7 @@ class AccountsOpsService(BaseDomainService):
         settings: Settings,
     ) -> UserProfileResponse:
         """Update target user roles/active state while protecting last/self admin invariants."""
-        target = session.get(UserModel, target_user_id)
+        target = session.get(UserModel, target_user_id, with_for_update=True)
         if target is None:
             raise NotFoundError("Target user not found.")
 
@@ -284,11 +297,30 @@ class AccountsOpsService(BaseDomainService):
             deduped = validate_roles_subset(payload.roles)
             if actor_user_id == target_user_id and UserRole.ADMIN not in deduped:
                 raise ConflictError("Administrators cannot revoke their own admin role.")
-            target.roles = [role.value for role in deduped]
+            before, after = list(target.roles), [role.value for role in deduped]
+            if set(before) != set(after):
+                audit.record(
+                    session,
+                    AuditEvent.ROLES_CHANGED,
+                    user_id=target_user_id,
+                    actor_user_id=actor_user_id,
+                    roles_before=before,
+                    roles_after=after,
+                )
+            target.roles = after
 
         if payload.is_active is not None:
             if actor_user_id == target_user_id and not payload.is_active:
                 raise ConflictError("Administrators cannot deactivate their own account.")
+            if target.is_active != payload.is_active:
+                audit.record(
+                    session,
+                    AuditEvent.ACCOUNT_ACTIVATED
+                    if payload.is_active
+                    else AuditEvent.ACCOUNT_DEACTIVATED,
+                    user_id=target_user_id,
+                    actor_user_id=actor_user_id,
+                )
             target.is_active = payload.is_active
             if not payload.is_active:
                 now = datetime.now(tz=UTC)
