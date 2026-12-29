@@ -20,7 +20,7 @@ from sip_platform.domains.instruments.contracts import (
     SecurityType,
 )
 from sip_platform.domains.market_data.contracts import BarRequest, IngestionRunPage, RunStatus
-from sip_platform.domains.market_data.errors import SourceNotApprovedError
+from sip_platform.domains.market_data.errors import ProviderBusyError, SourceNotApprovedError
 from sip_platform.domains.market_data.ingestion import ingest_prices, next_range, run_to_contract
 from sip_platform.domains.market_data.models import IngestionRunModel
 from sip_platform.domains.market_data.providers import open_upstox
@@ -63,7 +63,9 @@ def run_price_job(
             return JobSummary("already_running")
         succeeded = failed = 0
         outcome = "finished"
-        load_if_due(session_factory, instruments, client, now=now)
+        listed = load_if_due(session_factory, instruments, client, now=now)
+        if listed is not None and listed.error_code == ProviderBusyError.code:
+            return JobSummary("provider_busy")
         with session_factory() as session:
             targets = _targets(session, instruments)
         for source_id, timeframe in _FEEDS:
@@ -135,6 +137,9 @@ def run_price_job(
                         return JobSummary("out_of_time", succeeded, failed)
                     continue
                 failed, in_a_row = failed + 1, in_a_row + 1
+                if code == ProviderBusyError.code:  # It blocks the account, so both feeds stop.
+                    _log.error("The provider is refusing requests; the next job tries again")
+                    return JobSummary("provider_busy", succeeded, failed)
                 if code == SourceNotApprovedError.code or in_a_row >= MAX_FAILURES_IN_A_ROW:
                     _log.error("Feed %s stopped after error %s", source_id, code)
                     outcome = "feed_stopped"

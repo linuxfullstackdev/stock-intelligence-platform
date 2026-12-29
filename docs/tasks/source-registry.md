@@ -24,7 +24,8 @@ approved source within its limits.
 
 ## Not confirmed by Upstox's documents
 - Whether prices are adjusted for splits and bonuses. Bars carry the basis `UNCONFIRMED`, and
-  nothing may calculate returns from them until this is tested (C4).
+  nothing may calculate returns from them until C4 settles it. A test on 2026-12-29 found daily
+  prices already adjusted across four known events (see `price-ingestion.md`).
 - Whether same-day candles are live or delayed. Only completed days (India time) are fetched.
 - Use with AI models. `ai_use_allowed` is false for every source.
 

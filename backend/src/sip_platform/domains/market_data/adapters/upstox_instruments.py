@@ -22,7 +22,7 @@ from sip_platform.domains.instruments.contracts import (
 )
 from sip_platform.domains.market_data.adapters.rate_limit import RateLimiter
 from sip_platform.domains.market_data.contracts import DataSourceContract
-from sip_platform.domains.market_data.errors import ProviderError
+from sip_platform.domains.market_data.errors import ProviderBusyError, ProviderError
 from sip_platform.shared_finance.provenance import ProvenanceStamp
 from sip_platform.shared_finance.timezones import to_ist
 
@@ -90,6 +90,10 @@ class UpstoxInstrumentsAdapter:
         content = bytearray()
         try:
             with self._client.stream("GET", _URL, timeout=60.0, follow_redirects=False) as reply:
+                if reply.status_code == 429 or (
+                    reply.status_code == 503 and "Retry-After" in reply.headers
+                ):
+                    raise ProviderBusyError("Upstox is refusing requests for now.")
                 if reply.status_code != httpx.codes.OK:
                     raise ProviderError(f"Upstox file request failed: HTTP {reply.status_code}.")
                 for piece in reply.iter_bytes():

@@ -49,10 +49,35 @@ download changes nothing, a correction never erases the old value, and every bar
 
 ## Known limits
 - The job has nothing to fetch until the NSE security list is loaded (C6, `security-list.md`).
-- Prices are requested by today's ISIN. Whether Upstox returns history from before an ISIN change
-  is unknown.
+- Prices are requested by today's ISIN. For Kotak Mahindra Bank and Bajaj Finance, whose ISINs
+  changed with a split, Upstox returned daily history from before the change (2026-12-29).
 - Bars carry adjustment basis `UNCONFIRMED` and must not be used for returns (C4).
 - An empty answer counts as success. Finding missing days is C5.
+
+## What the first real test showed (2026-12-29)
+Five large shares, tested on the owner's computer. No vendor data is kept in the repository.
+- Some older daily candles (up to 30 November 2018 in the samples) are stamped 09:15, 09:51, 09:56
+  or 10:24 instead of midnight. A daily bar now stands for its India date, whatever whole minute is
+  stamped. The original time is kept as the source time.
+- The special session on Sunday 8 November 2026 has 15-minute candles from 14:20 to 15:20. Starts
+  on a 5-minute mark are now accepted, if all candles of that day are multiples of 15 minutes apart.
+- Daily prices run smoothly across Kotak's 1:5 split (14 January 2026), and the Bajaj Finance
+  (June 2025), HDFC Bank (August 2025) and Reliance (October 2024) events, so they are already
+  adjusted. Upstox's own records confirm only the Kotak date; the other three come from general
+  knowledge and need a source in C4. Dividends and 15-minute prices were not checked.
+- Upstox sometimes sends one day twice: the real candle and one with no trades at a wrong price. The
+  candle with trades is kept. Two with trades, or two without, are still refused.
+- After 277 requests in 11 seconds, Upstox's firewall blocked the connection for 10 minutes, far
+  below the published 500 a minute. Requests are now limited to one a second (migration
+  `20261229_0008`), and a job stops as soon as Upstox asks for a pause of more than 10 seconds.
+  One a second is our own cautious choice, not a published figure. A pause given as a clock time
+  instead of seconds also stops the job, on purpose; the next job tries again.
+- So a full first download (about 100,000 requests at 10 years daily and 2 years of 15-minute
+  prices) needs about 2 days of running at up to 20 minutes in every 30.
+- So a future split changes past prices. The 7-day overlap cannot repair older bars: C4 must fetch
+  a share's whole history again after each split or bonus.
+- Upstox's corporate-actions records covered only about the last year, so they cannot supply older
+  events.
 
 ## Acceptance
 From `backend/`, with `SIP_TEST_POSTGRES_URL` set: `pytest`, `ruff check src tests`,

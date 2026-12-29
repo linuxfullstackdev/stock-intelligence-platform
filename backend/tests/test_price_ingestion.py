@@ -79,6 +79,7 @@ class FakeUpstox:
         self.candles: dict[str, dict[str, str]] = {ISIN_A: dict(_DAILY)}
         self.paths: list[str] = []
         self.failing: set[str] = set()
+        self.blocked = False
         self.during_call: Callable[[], None] | None = None
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -87,6 +88,8 @@ class FakeUpstox:
         self.paths.append(request.url.path)
         if self.during_call:
             self.during_call()
+        if self.blocked:
+            return httpx.Response(429, headers={"Retry-After": "600"})
         if isin in self.failing:
             return httpx.Response(400)
         intraday = parts[4] == "minutes"
@@ -390,6 +393,13 @@ class IngestionScenarios:
         self.assertEqual(self.upstox.paths, [])
         self.upstox.failing.clear()
         self.assertEqual(self.job(now=_NOW + timedelta(days=1)).succeeded, 2)
+
+    def test_job_stops_calling_a_provider_that_blocks_it(self) -> None:
+        self.upstox.blocked = True
+        self.assertEqual(self.job(), ("provider_busy", 0, 1))
+        self.assertEqual(len(self.upstox.paths), 1)  # Neither retried nor tried on the other feed.
+        self.upstox.blocked = False
+        self.assertEqual(self.job(), ("finished", 2, 0))
 
     def test_job_stops_a_feed_after_repeated_failures(self) -> None:
         limit = jobs.MAX_FAILURES_IN_A_ROW

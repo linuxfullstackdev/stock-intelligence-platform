@@ -1,10 +1,14 @@
 """PostgreSQL migration tests for the source registry (SIP-22 / C2)."""
 
 import unittest
+from datetime import UTC, date, datetime
+from uuid import uuid4
 
+from alembic import command
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from sip_platform.domains.accounts_ops.models import UserModel
 from sip_platform.domains.market_data.models import DataSourceModel
 from tests.postgres_case import PostgresTestCase
 from tests.source_fixtures import source_row
@@ -36,7 +40,7 @@ class TestSourceRegistryMigration(PostgresTestCase):
                 self.assertEqual(r.permitted_use, "PERSONAL_ONLY")
                 self.assertEqual(
                     [(x["max_requests"], x["per_seconds"]) for x in r.rate_limits],
-                    [(50, 1), (500, 60), (2000, 1800)],
+                    [(1, 1), (500, 60), (2000, 1800)],
                 )
 
     def test_constraints_reject_bad_rows(self) -> None:
@@ -56,6 +60,39 @@ class TestSourceRegistryMigration(PostgresTestCase):
                 self.session.add(source_row("extra", **overrides))
                 self.session.flush()
             self.assertIn(f"ck_source_registry_{constraint}", str(caught.exception))
+
+
+class TestPaceMigration(PostgresTestCase):
+    """Changing the request pace must not touch the owner's approval."""
+
+    def test_approval_survives_and_downgrade_restores_the_limits(self) -> None:
+        command.downgrade(self.config, "20261228_0007")
+        user = UserModel(
+            user_id=uuid4(), email="o@example.com", display_name="O", password_hash="x", roles=[]
+        )
+        self.session.add(user)
+        self.session.flush()
+        row = self.session.get_one(DataSourceModel, "upstox_eod")
+        row.approval_status = "APPROVED"
+        row.terms_checked_on = date(2026, 1, 5)
+        row.approved_by_user_id = user.user_id
+        row.approved_at_utc = datetime(2026, 1, 5, tzinfo=UTC)
+        self.session.commit()
+
+        for step, per_second in ((command.upgrade, 1), (command.downgrade, 50)):
+            step(self.config, "20261229_0008" if per_second == 1 else "20261228_0007")
+            self.session.expire_all()
+            row = self.session.get_one(DataSourceModel, "upstox_eod")
+            self.assertEqual(
+                [(x["max_requests"], x["per_seconds"]) for x in row.rate_limits],
+                [(per_second, 1), (500, 60), (2000, 1800)],
+            )
+            self.assertEqual(
+                (row.approval_status, row.approved_by_user_id, row.terms_checked_on),
+                ("APPROVED", user.user_id, date(2026, 1, 5)),
+            )
+            self.assertEqual(self.session.get_one(DataSourceModel, "nse_eod_files").rate_limits, [])
+            self.session.rollback()
 
 
 if __name__ == "__main__":

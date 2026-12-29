@@ -9,6 +9,12 @@ class ProviderError(DomainError):
     code = "provider_error"
 
 
+class ProviderBusyError(ProviderError):
+    """Raised when a provider refuses further calls for now. Stop calling it."""
+
+    code = "provider_busy"
+
+
 class SourceNotApprovedError(DomainError):
     """Raised when a source has no current owner approval."""
 
