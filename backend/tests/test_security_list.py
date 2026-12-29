@@ -322,6 +322,27 @@ class TestSecurityList(LoadCase, unittest.TestCase):
         )
         self.assertEqual(self.count(InstrumentModel), 5)
 
+    def test_the_price_job_stops_when_the_list_is_refused_for_now(self) -> None:
+        self.load()  # Securities are known, so only the refusal can stop the price feeds.
+        self.server.requests.clear()
+        self.server.status = 429
+        settings = Settings(
+            environment="test",
+            price_ingestion_enabled=True,
+            upstox_analytics_token=SecretStr("synthetic-token-never-real"),
+        )
+        with self.factory() as session:
+            owner_id = session.get_one(DataSourceModel, "upstox_instruments").approved_by_user_id
+            row = self._source(owner_id)  # type: ignore[arg-type]
+            row.source_id = "upstox_eod"
+            session.add(row)
+            session.commit()
+        result = jobs.run_price_job(
+            self.factory, InstrumentMasterService(), settings, self.client, now=self.next_day
+        )
+        self.assertEqual(result, ("provider_busy", 0, 0))
+        self.assertEqual(len(self.server.requests), 1)
+
 
 class TestWhoMaySeeInstruments(unittest.TestCase):
     """Upstox's policy forbids showing its data to others, and the list is its data."""

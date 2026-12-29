@@ -1,11 +1,12 @@
 """Upstox historical-candle adapter (SIP-22 / C2). Completed trading days only.
 
-Upstox does not state whether same-day candles are live or delayed, nor whether prices are
-adjusted for splits and bonuses. So today is refused, and bars are marked UNCONFIRMED.
+Upstox does not state whether same-day candles are live or delayed, so today is refused. A test
+on 2026-12-29 showed prices already adjusted for four known splits and bonuses, but Upstox does
+not document it, so bars stay marked UNCONFIRMED until C4 settles the basis.
 """
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from time import sleep as real_sleep
@@ -23,15 +24,20 @@ from sip_platform.domains.market_data.contracts import (
     DataSourceLicenceContract,
     MarketBarContract,
 )
-from sip_platform.domains.market_data.errors import ProviderError, SourceNotApprovedError
+from sip_platform.domains.market_data.errors import (
+    ProviderBusyError,
+    ProviderError,
+    SourceNotApprovedError,
+)
 from sip_platform.shared_finance.provenance import FreshnessTier, ProvenanceStamp
-from sip_platform.shared_finance.timezones import to_ist
+from sip_platform.shared_finance.timezones import IST_ZONE, to_ist
 
 _BASE_URL = "https://api.upstox.com/v3/historical-candle"
 _ADJUSTMENT_BASIS = "UNCONFIRMED"
 _PRICE_FIELDS = ("open", "high", "low", "close")
 _REQUIRED_FIELDS = frozenset((*_PRICE_FIELDS, "volume"))
 _MAX_ATTEMPTS = 3
+_LONGEST_WAIT_SECONDS = 10  # A provider asking for a longer pause is left alone.
 # timeframe -> (feed tier, URL unit, URL interval, first date served, days per request).
 # Upstox allows one month and one decade per request; both spans here stay below that.
 _FEEDS = {
@@ -104,17 +110,24 @@ class UpstoxHistoricalAdapter:
             bar = _to_bar(candle, request, source, raw.fetched_at)
             if not raw.from_date <= to_ist(bar.bar_timestamp).date() <= raw.to_date:
                 _reject("a candle is outside the requested dates")
-            if bar.bar_timestamp in bars:
-                _reject("a candle is repeated")
+            known = bars.get(bar.bar_timestamp)
+            if known is not None:
+                # Upstox sends some days twice: the real candle and one without any trades.
+                if request.timeframe != "1d" or (known.volume > 0) == (bar.volume > 0):
+                    _reject("a candle is repeated")
+                bar = max(known, bar, key=lambda item: item.volume)
             bars[bar.bar_timestamp] = bar
+        if request.timeframe == "15m":
+            _check_spacing(bars)
         return tuple(bars[stamp] for stamp in sorted(bars))
 
     def _get(self, url: str) -> str:
         """Call Upstox, retrying only temporary failures. Errors never include the token."""
         problem = ""
+        asked_wait = 0
         for attempt in range(_MAX_ATTEMPTS):
             if attempt:
-                self._sleep(float(2**attempt))
+                self._sleep(float(max(2**attempt, asked_wait)))
             self._limiter.acquire()
             self._usable_source()  # Waiting can take minutes, so check approval last.
             try:
@@ -133,9 +146,22 @@ class UpstoxHistoricalAdapter:
             if response.status_code == httpx.codes.OK:
                 return response.text
             problem = f"HTTP {response.status_code}"
+            asked_wait = _asked_wait(response)
+            if asked_wait > _LONGEST_WAIT_SECONDS or (
+                response.status_code == 429 and attempt == _MAX_ATTEMPTS - 1
+            ):
+                raise ProviderBusyError(f"Upstox is refusing requests for now: {problem}.")
             if response.status_code != 429 and response.status_code < 500:
                 break
         raise ProviderError(f"Upstox request failed: {problem}.")
+
+
+def _asked_wait(response: httpx.Response) -> int:
+    """Seconds the provider asks us to wait. A date instead of seconds counts as too long."""
+    wait = response.headers.get("Retry-After")
+    if wait is None or response.status_code not in (429, 503):
+        return 0
+    return int(wait) if wait.isdecimal() else _LONGEST_WAIT_SECONDS + 1
 
 
 def _to_bar(
@@ -151,13 +177,18 @@ def _to_bar(
     if stamp.tzinfo is None:
         _reject("a candle timestamp has no timezone")
     local = to_ist(stamp).time()
+    daily = request.timeframe == "1d"
     aligned = (
-        local == time(0)
-        if request.timeframe == "1d"
-        else local.minute % 15 == 0 and local.second == 0 and local.microsecond == 0
+        local.second == 0
+        and local.microsecond == 0
+        # Older daily candles carry the time trading opened. A special session can start at, say,
+        # 14:20, which moves its 15-minute candles off the quarter hour (see _check_spacing).
+        and (daily or local.minute % 5 == 0)
     )
     if not aligned:
         _reject(f"a candle time does not fit {request.timeframe} bars")
+    # A daily bar stands for the whole day, whatever time Upstox stamps on it.
+    start = datetime.combine(to_ist(stamp).date(), time(0), IST_ZONE) if daily else stamp
     if any(not isinstance(value, Decimal) for value in candle[1:6]):
         _reject("a candle has a value that is not a number")
     opened, high, low, close, volume = candle[1:6]
@@ -169,7 +200,7 @@ def _to_bar(
         _reject("a volume is negative or not whole")
     return MarketBarContract(
         instrument_id=request.instrument_id,
-        bar_timestamp=stamp.astimezone(UTC),
+        bar_timestamp=start.astimezone(UTC),
         timeframe=request.timeframe,
         open=opened,
         high=high,
@@ -184,6 +215,15 @@ def _to_bar(
             adjustment_basis=_ADJUSTMENT_BASIS,
         ),
     )
+
+
+def _check_spacing(stamps: Iterable[datetime]) -> None:
+    """Within one day, 15-minute candles must start a multiple of 15 minutes apart."""
+    offsets: dict[date, int] = {}
+    for stamp in stamps:
+        local = to_ist(stamp)
+        if offsets.setdefault(local.date(), local.minute % 15) != local.minute % 15:
+            _reject("candles of one day are not 15 minutes apart")
 
 
 def _reject(reason: str) -> NoReturn:

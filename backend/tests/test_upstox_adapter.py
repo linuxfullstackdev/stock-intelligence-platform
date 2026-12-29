@@ -19,7 +19,11 @@ from sip_platform.domains.market_data.contracts import (
     DataSourceContract,
     RateLimit,
 )
-from sip_platform.domains.market_data.errors import ProviderError, SourceNotApprovedError
+from sip_platform.domains.market_data.errors import (
+    ProviderBusyError,
+    ProviderError,
+    SourceNotApprovedError,
+)
 from sip_platform.shared_finance.provenance import FreshnessTier
 from tests.source_fixtures import upstox_source
 
@@ -259,7 +263,10 @@ class TestUpstoxAdapter(unittest.TestCase):
             (intraday, "15m", "09:07:00", False),
             (intraday, "15m", "09:15:30", False),
             (upstox_source(), "1d", "00:00:00", True),
-            (upstox_source(), "1d", "09:15:00", False),
+            (intraday, "15m", "14:20:00", True),  # The session of 8 November 2026 began here.
+            (upstox_source(), "1d", "09:15:00", True),  # How Upstox stamps some older days.
+            (upstox_source(), "1d", "09:51:00", True),
+            (upstox_source(), "1d", "09:15:30", False),
         ):
             body = _body(_GOOD.replace("00:00:00", clock_time))
             adapter = self._adapter(lambda _, b=body: httpx.Response(200, text=b), source)
@@ -270,6 +277,29 @@ class TestUpstoxAdapter(unittest.TestCase):
                     with self.assertRaises(ProviderError):
                         adapter.fetch_bars(_request(timeframe=timeframe))
 
+    def test_daily_bar_stands_for_the_day_whatever_time_is_stamped(self) -> None:
+        opened = _GOOD.replace("00:00:00", "09:15:00")
+        adapter = self._adapter(lambda _: httpx.Response(200, text=_body(opened)))
+        (bar,) = adapter.fetch_bars(_request())
+        # Midnight IST on 5 January is 18:30 UTC on 4 January; 09:15 IST is 03:45 UTC.
+        self.assertEqual(bar.bar_timestamp, datetime(2026, 1, 4, 18, 30, tzinfo=UTC))
+        self.assertEqual(bar.provenance.source_timestamp, datetime(2026, 1, 5, 3, 45, tzinfo=UTC))
+        with self.assertRaises(ProviderError):  # The same day twice, under two times.
+            self._fetch_text(_body(_GOOD, opened))
+
+    def test_15_minute_candles_of_one_day_share_one_spacing(self) -> None:
+        source = upstox_source(source_id="upstox_15m", freshness_tier=FreshnessTier.DELAYED_15M)
+
+        def fetch(*stamps: str) -> int:
+            text = _body(*(_GOOD.replace("05T00:00:00", stamp) for stamp in stamps))
+            adapter = self._adapter(lambda _: httpx.Response(200, text=text), source)
+            return len(adapter.fetch_bars(_request(timeframe="15m")))
+
+        # An off-quarter session is fine, also next to a normal day.
+        self.assertEqual(fetch("05T14:20:00", "05T14:35:00", "05T15:20:00", "06T09:15:00"), 4)
+        with self.assertRaises(ProviderError):
+            fetch("05T09:15:00", "05T09:35:00")
+
     def test_temporary_failures_are_retried_and_others_are_not(self) -> None:
         replies = [httpx.Response(429), httpx.Response(503), httpx.Response(200, text=_body(_GOOD))]
         self.assertEqual(len(self._adapter(lambda _: replies.pop(0)).fetch_bars(_request())), 1)
@@ -279,6 +309,25 @@ class TestUpstoxAdapter(unittest.TestCase):
             with self.subTest(status), self.assertRaises(ProviderError):
                 self._adapter(lambda _, s=status: httpx.Response(s)).fetch_bars(_request())
             self.assertEqual(len(self.calls), expected_calls)
+
+    def test_a_long_block_is_respected_at_once(self) -> None:
+        for wait, expected_calls in (("600", 1), ("Tue, 29 Dec 2026 04:00:00 GMT", 1), ("5", 3)):
+            self.calls.clear()
+            reply = httpx.Response(429, headers={"Retry-After": wait})
+            with self.subTest(wait), self.assertRaises(ProviderBusyError):
+                self._adapter(lambda _, r=reply: r).fetch_bars(_request())
+            self.assertEqual(len(self.calls), expected_calls)
+        # The last case waits the 5 seconds asked for, not the usual 2 and 4.
+        self.assertEqual(self.clock.sleeps, [5.0, 5.0])
+
+    def test_a_day_sent_twice_keeps_the_candle_with_trades(self) -> None:
+        empty = '["2026-01-05T09:15:00+05:30", 900, 900, 900, 900, 0, 0]'
+        for candles in ((_GOOD, empty), (empty, _GOOD)):
+            adapter = self._adapter(lambda _, c=candles: httpx.Response(200, text=_body(*c)))
+            (bar,) = adapter.fetch_bars(_request())
+            self.assertEqual((bar.close, bar.volume), (Decimal("100.7"), 1200))
+        with self.assertRaises(ProviderError):  # Two empty candles: neither can be trusted.
+            self._fetch_text(_body(empty, empty.replace("900", "901")))
 
     def test_errors_never_contain_the_token(self) -> None:
         def fail(request: httpx.Request) -> httpx.Response:
