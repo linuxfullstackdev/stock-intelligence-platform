@@ -16,7 +16,7 @@
 
 - **Overall state:** Phase 1 (`B1`–`B4`) completed; Phase 2 (`C1` / `SIP-21`) in progress, with Docker dev packaging/validation hotfix (`SIP-18`) merged in PR #58 (`f9cdd1e`).
 - **Current phase:** Phase 2 — Market data and fundamentals (`C1` / `SIP-21` active).
-- **Task inventory:** 50 tracked tasks (`SIP-14`–`SIP-61`, `SIP-63`, `SIP-64`) across 11 delivery phases.
+- **Task inventory:** 52 tracked tasks (`SIP-14`–`SIP-61`, `SIP-63`–`SIP-66`) across 11 delivery phases.
 - **Completed tasks (Jira `Done`):** 7 (`A3` / `SIP-16`, PR #51 `33b5497`; `A1` / `SIP-14`, PR #52 `9f15715`; `A2` / `SIP-15`, PR #53 `4b34741`; `B1` / `SIP-17`, PR #54 `2172f7b`; `B2` / `SIP-18` local dev environment, PR #55 `10db7b6`; `B3` / `SIP-19` CI, linting and test framework, PR #56 `161661a`; `B4` / `SIP-20` auth, RBAC and profile, PR #57 `565ed93`).
 - **In progress (Jira `In Progress`):** `C1` (`SIP-21` — Instrument/security master, depends on `A1, A2`); parallel pre-work hotfix on `SIP-18` fixed Celery `packaging` dependency, Alembic copy in `backend/Dockerfile`, `make migrate`, and `.gitignore`-aware `.env` checks in `validate_repo.py`.
 - **Source of truth:** Jira (`SIP`) is the source of truth for task planning, ownership, dependencies, and status (`To Do`, `In Progress`, `Done`). GitHub is the source of truth for code, branches, commits, pull requests, and CI.
@@ -56,6 +56,7 @@
 | C4 | SIP-24 | Corporate actions and adjusted prices | 2 | P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
 | C5 | SIP-25 | Data quality and freshness monitoring | 2 | P0 | In Progress | `C2, C3`; built on `feature/SIP-25-data-quality`, spec in `docs/tasks/data-quality.md` |
 | C6 | SIP-65 | NSE security list from Upstox | 2 | P0 | In Progress | `C1, C2, C3`; built on `feature/SIP-65-security-list`, spec in `docs/tasks/security-list.md` |
+| C7 | SIP-66 | Today's prices, refreshed every 15 minutes | 2 | P0 | In Progress | `C2, C3, C6`; spec in `docs/tasks/latest-prices.md` |
 | D1–D3 | SIP-26–SIP-28 | Fundamentals and formulas | 2 | P0/P1 | To Do | Data and metric definitions (`ADR-004`) |
 | E1–E5 | SIP-29–SIP-33 | Stock Screener | 3 | P0–P2 | To Do | Instrument, data and formula layers |
 | E6 | SIP-64 | Frontend stack: Tailwind, shadcn/ui, TanStack Router and generated API types | 3 | P2 | In Progress | `B1, B3`; required before `E3` |
@@ -122,4 +123,6 @@ At session end: keep Jira and repository status terminology aligned (`To Do`, `I
 | 2026-12-28 | `C5` (`SIP-25`): owner approved the limits for trading days, old data, gaps and large moves. Added a daily report per price feed. Tested with synthetic data only. |
 | 2026-12-28 | `B5` (`SIP-63`): owner approved the sign-in limits and keeping the security log for 1 year. Built with tests; also fixed a refresh token that could be used twice at once. |
 | 2026-12-29 | `C3` (`SIP-23`): first real Upstox test on the owner's computer. The security list loaded (3,654 securities). Candle-time checks were corrected for older daily candles and special sessions. Findings are in `docs/tasks/price-ingestion.md`. The scheduled download is still off. |
+| 2026-12-29 | Owner started the full price-history download on their computer (10 years daily, 2 years of 15-minute). |
+| 2026-12-29 | `C7` (`SIP-66`): added to Jira and the tracker (52 tasks). Owner approved refreshing the latest price of every security each 15 minutes, a 30-minute limit for "old", and keeping only the newest figures. |
 | 2026-12-28 | `E6` (`SIP-64`): app shell with a route per module, Tailwind and shadcn/ui, and API types generated from the backend and checked in CI. Gemini wrote the frontend code from `docs/tasks/frontend-stack.md`. |

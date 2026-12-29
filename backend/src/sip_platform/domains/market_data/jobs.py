@@ -22,6 +22,7 @@ from sip_platform.domains.instruments.contracts import (
 from sip_platform.domains.market_data.contracts import BarRequest, IngestionRunPage, RunStatus
 from sip_platform.domains.market_data.errors import ProviderBusyError, SourceNotApprovedError
 from sip_platform.domains.market_data.ingestion import ingest_prices, next_range, run_to_contract
+from sip_platform.domains.market_data.latest_prices import refresh_if_due
 from sip_platform.domains.market_data.models import IngestionRunModel
 from sip_platform.domains.market_data.providers import open_upstox
 from sip_platform.domains.market_data.security_list import load_if_due
@@ -84,6 +85,12 @@ def run_price_job(
             for instrument_id, isin in targets:
                 if clock() >= deadline:
                     return JobSummary("out_of_time", succeeded, failed)
+                # The latest prices take turns with the history, inside the same request limit.
+                refreshed = refresh_if_due(
+                    session_factory, lambda: targets, settings, client, now=now
+                )
+                if refreshed == ProviderBusyError.code:
+                    return JobSummary("provider_busy", succeeded, failed)
                 current = now()
                 with session_factory() as session:
                     if _failures_today(session, source_id, instrument_id, timeframe, current) >= (
@@ -145,6 +152,28 @@ def run_price_job(
                     outcome = "feed_stopped"
                     break
         return JobSummary(outcome, succeeded, failed)
+
+
+def run_latest_price_job(
+    session_factory: sessionmaker[Session],
+    instruments: InstrumentMasterPort,
+    settings: Settings,
+    client: httpx.Client,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(tz=UTC),
+) -> str:
+    """Refresh the latest prices when no history download is running to do it."""
+    if not settings.price_ingestion_enabled:
+        return "disabled"
+
+    def targets() -> list[tuple[UUID, str]]:
+        with session_factory() as session:
+            return _targets(session, instruments)
+
+    with _only_one(session_factory, "price-ingestion:upstox") as acquired:
+        if not acquired:
+            return "already_running"
+        return refresh_if_due(session_factory, targets, settings, client, now=now) or "not_due"
 
 
 @contextmanager

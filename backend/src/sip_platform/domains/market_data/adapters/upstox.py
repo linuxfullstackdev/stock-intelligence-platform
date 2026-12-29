@@ -35,7 +35,6 @@ from sip_platform.shared_finance.timezones import IST_ZONE, to_ist
 _BASE_URL = "https://api.upstox.com/v3/historical-candle"
 _ADJUSTMENT_BASIS = "UNCONFIRMED"
 _PRICE_FIELDS = ("open", "high", "low", "close")
-_REQUIRED_FIELDS = frozenset((*_PRICE_FIELDS, "volume"))
 _MAX_ATTEMPTS = 3
 _LONGEST_WAIT_SECONDS = 10  # A provider asking for a longer pause is left alone.
 # timeframe -> (feed tier, URL unit, URL interval, first date served, days per request).
@@ -46,8 +45,10 @@ _FEEDS = {
 }
 
 
-class UpstoxHistoricalAdapter:
-    """Fetch and validate Upstox candles for one approved feed."""
+class UpstoxClient:
+    """One approved feed: checks approval before every request, waits its turn and retries."""
+
+    required_fields = frozenset((*_PRICE_FIELDS, "volume"))
 
     def __init__(
         self,
@@ -76,9 +77,47 @@ class UpstoxHistoricalAdapter:
             raise SourceNotApprovedError(f"Source {source.source_id} is not approved.")
         if source.provider_id != "upstox":
             raise ProviderError(f"Source {source.source_id} is not an Upstox feed.")
-        if not set(source.fields_allowed) >= _REQUIRED_FIELDS:
-            raise ProviderError(f"Source {source.source_id} does not allow all OHLCV fields.")
+        if not set(source.fields_allowed) >= self.required_fields:
+            raise ProviderError(f"Source {source.source_id} does not allow all needed fields.")
         return source
+
+    def _get(self, url: str) -> str:
+        """Call Upstox, retrying only temporary failures. Errors never include the token."""
+        problem = ""
+        asked_wait = 0
+        for attempt in range(_MAX_ATTEMPTS):
+            if attempt:
+                self._sleep(float(max(2**attempt, asked_wait)))
+            self._limiter.acquire()
+            self._usable_source()  # Waiting can take minutes, so check approval last.
+            try:
+                response = self._client.get(
+                    url,
+                    headers={
+                        "Accept": "application/json",
+                        "Authorization": f"Bearer {self._token.get_secret_value()}",
+                    },
+                    timeout=30.0,
+                    follow_redirects=False,
+                )
+            except httpx.TransportError as exc:
+                problem = type(exc).__name__
+                continue
+            if response.status_code == httpx.codes.OK:
+                return response.text
+            problem = f"HTTP {response.status_code}"
+            asked_wait = _asked_wait(response)
+            if asked_wait > _LONGEST_WAIT_SECONDS or (
+                response.status_code == 429 and attempt == _MAX_ATTEMPTS - 1
+            ):
+                raise ProviderBusyError(f"Upstox is refusing requests for now: {problem}.")
+            if response.status_code != 429 and response.status_code < 500:
+                break
+        raise ProviderError(f"Upstox request failed: {problem}.")
+
+
+class UpstoxHistoricalAdapter(UpstoxClient):
+    """Fetch and validate Upstox candles for one approved feed."""
 
     def source_metadata(self) -> DataSourceLicenceContract:
         return self._usable_source()
@@ -120,40 +159,6 @@ class UpstoxHistoricalAdapter:
         if request.timeframe == "15m":
             _check_spacing(bars)
         return tuple(bars[stamp] for stamp in sorted(bars))
-
-    def _get(self, url: str) -> str:
-        """Call Upstox, retrying only temporary failures. Errors never include the token."""
-        problem = ""
-        asked_wait = 0
-        for attempt in range(_MAX_ATTEMPTS):
-            if attempt:
-                self._sleep(float(max(2**attempt, asked_wait)))
-            self._limiter.acquire()
-            self._usable_source()  # Waiting can take minutes, so check approval last.
-            try:
-                response = self._client.get(
-                    url,
-                    headers={
-                        "Accept": "application/json",
-                        "Authorization": f"Bearer {self._token.get_secret_value()}",
-                    },
-                    timeout=30.0,
-                    follow_redirects=False,
-                )
-            except httpx.TransportError as exc:
-                problem = type(exc).__name__
-                continue
-            if response.status_code == httpx.codes.OK:
-                return response.text
-            problem = f"HTTP {response.status_code}"
-            asked_wait = _asked_wait(response)
-            if asked_wait > _LONGEST_WAIT_SECONDS or (
-                response.status_code == 429 and attempt == _MAX_ATTEMPTS - 1
-            ):
-                raise ProviderBusyError(f"Upstox is refusing requests for now: {problem}.")
-            if response.status_code != 429 and response.status_code < 500:
-                break
-        raise ProviderError(f"Upstox request failed: {problem}.")
 
 
 def _asked_wait(response: httpx.Response) -> int:

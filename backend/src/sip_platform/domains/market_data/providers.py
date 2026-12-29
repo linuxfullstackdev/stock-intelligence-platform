@@ -13,11 +13,13 @@ from sip_platform.domains.market_data.adapters.upstox import UpstoxHistoricalAda
 from sip_platform.domains.market_data.adapters.upstox_instruments import (
     UpstoxInstrumentsAdapter,
 )
+from sip_platform.domains.market_data.adapters.upstox_quotes import UpstoxQuotesAdapter
 from sip_platform.domains.market_data.contracts import DataSourceContract
 from sip_platform.domains.market_data.errors import ProviderError
 from sip_platform.domains.market_data.registry import SourceRegistryService
 
 SECURITY_LIST_SOURCE = "upstox_instruments"
+LATEST_PRICE_SOURCE = "upstox_latest"
 _registry = SourceRegistryService()
 _limiters: dict[str, RateLimiter] = {}
 _limiters_lock = threading.Lock()
@@ -40,6 +42,27 @@ def open_upstox(
         raise ProviderError("SIP_UPSTOX_ANALYTICS_TOKEN is not set.")
     return UpstoxHistoricalAdapter(
         load_source, settings.upstox_analytics_token, client, _shared_limiter(source)
+    )
+
+
+def open_upstox_quotes(
+    session_factory: sessionmaker[Session],
+    settings: Settings,
+    client: httpx.Client,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(tz=UTC),
+) -> UpstoxQuotesAdapter:
+    """Build the latest-price reader. It uses the same approval gate and shared limiter."""
+
+    def load_source() -> DataSourceContract:
+        with session_factory() as session:
+            return _registry.require_approved(session, LATEST_PRICE_SOURCE)
+
+    source = load_source()
+    if settings.upstox_analytics_token is None:
+        raise ProviderError("SIP_UPSTOX_ANALYTICS_TOKEN is not set.")
+    return UpstoxQuotesAdapter(
+        load_source, settings.upstox_analytics_token, client, _shared_limiter(source), now=now
     )
 
 

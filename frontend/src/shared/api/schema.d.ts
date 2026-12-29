@@ -447,6 +447,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/market_data/latest-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Latest Prices
+         * @description Newest prices for up to 100 securities, for the source's approver only.
+         */
+        get: operations["market_data_latest_prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market_data/latest-prices/refreshes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Latest Price Refreshes
+         * @description List refreshes and their errors. It returns counts, never prices.
+         */
+        get: operations["market_data_latest_price_refreshes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/market_data/sources": {
         parameters: {
             query?: never;
@@ -1011,6 +1051,71 @@ export interface components {
             valid_to: string | null;
         };
         /**
+         * LatestPriceContract
+         * @description Newest known price. The source time is the last trade; the day figures are its day's.
+         *
+         *     Day figures are None when the security had not traded on the day it was asked for.
+         */
+        LatestPriceContract: {
+            /** Day Unfinished */
+            day_unfinished: boolean;
+            /** High */
+            high: string | null;
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            /** Is Old */
+            is_old: boolean;
+            /** Last Price */
+            last_price: string;
+            /** Low */
+            low: string | null;
+            /** Open */
+            open: string | null;
+            provenance: components["schemas"]["ProvenanceStamp"];
+            /**
+             * Trade Date
+             * Format: date
+             */
+            trade_date: string;
+            /** Volume */
+            volume: number | null;
+        };
+        /**
+         * LatestPriceRunContract
+         * @description What one refresh of the latest prices did. It never contains prices.
+         */
+        LatestPriceRunContract: {
+            /** Error Code */
+            error_code: string | null;
+            /** Error Message */
+            error_message: string | null;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Not Priced */
+            not_priced: number;
+            /** Priced */
+            priced: number;
+            /** Rejected */
+            rejected: number;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            status: components["schemas"]["RunStatus"];
+        };
+        /**
          * ListingStatus
          * @description Trading state of one exchange listing.
          * @enum {string}
@@ -1103,6 +1208,30 @@ export interface components {
             display_name?: string | null;
             /** Preferred Exchange */
             preferred_exchange?: "NSE" | null;
+        };
+        /**
+         * ProvenanceStamp
+         * @description Immutable source/timestamp/freshness metadata attached to market or derived records.
+         */
+        ProvenanceStamp: {
+            /**
+             * Adjustment Basis
+             * @default RAW
+             */
+            adjustment_basis: string;
+            freshness_tier: components["schemas"]["FreshnessTier"];
+            /**
+             * Ingestion Timestamp
+             * Format: date-time
+             */
+            ingestion_timestamp: string;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Source Timestamp
+             * Format: date-time
+             */
+            source_timestamp: string;
         };
         /**
          * QualityIssueContract
@@ -2042,6 +2171,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SecurityListRunContract"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_latest_prices: {
+        parameters: {
+            query: {
+                instrument_id: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestPriceContract"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_latest_price_refreshes: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LatestPriceRunContract"][];
                 };
             };
             /** @description Validation Error */

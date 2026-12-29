@@ -1,6 +1,8 @@
 """Market Data FastAPI routers."""
 
+from datetime import UTC, datetime
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Query
 
@@ -9,6 +11,8 @@ from sip_platform.domains._base import build_domain_status_router
 from sip_platform.domains.market_data.contracts import (
     DataSourceContract,
     IngestionRunPage,
+    LatestPriceContract,
+    LatestPriceRunContract,
     QualityIssueKind,
     QualityIssuePage,
     QualityReportContract,
@@ -17,6 +21,7 @@ from sip_platform.domains.market_data.contracts import (
     SourceApprovalRequest,
 )
 from sip_platform.domains.market_data.jobs import list_runs
+from sip_platform.domains.market_data.latest_prices import list_refreshes, read_latest
 from sip_platform.domains.market_data.quality import latest_report, list_issues
 from sip_platform.domains.market_data.registry import SourceRegistryService
 from sip_platform.domains.market_data.security_list import list_loads
@@ -31,7 +36,39 @@ runs_admin_router = APIRouter(prefix="/market_data/ingestion-runs", tags=["Data 
 
 quality_admin_router = APIRouter(prefix="/market_data/data-quality", tags=["Data Sources"])
 
+latest_admin_router = APIRouter(prefix="/market_data/latest-prices", tags=["Prices"])
+
 _registry = SourceRegistryService()
+
+
+@latest_admin_router.get(
+    "",
+    response_model=tuple[LatestPriceContract, ...],
+    operation_id="market_data_latest_prices",
+)
+def get_latest_prices(
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    instrument_id: Annotated[list[UUID], Query(min_length=1, max_length=100)],
+) -> tuple[LatestPriceContract, ...]:
+    """Newest prices for up to 100 securities, for the source's approver only."""
+    return read_latest(
+        session, instrument_id, viewer_user_id=actor_user_id, current=datetime.now(tz=UTC)
+    )
+
+
+@latest_admin_router.get(
+    "/refreshes",
+    response_model=tuple[LatestPriceRunContract, ...],
+    operation_id="market_data_latest_price_refreshes",
+)
+def get_latest_price_refreshes(
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> tuple[LatestPriceRunContract, ...]:
+    """List refreshes and their errors. It returns counts, never prices."""
+    return list_refreshes(session, viewer_user_id=actor_user_id, limit=limit)
 
 
 @quality_admin_router.get(
