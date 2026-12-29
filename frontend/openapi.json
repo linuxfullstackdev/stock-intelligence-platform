@@ -826,6 +826,167 @@
         "title": "IsinVersion",
         "type": "object"
       },
+      "LatestPriceContract": {
+        "description": "Newest known price. The source time is the last trade; the day figures are its day's.\n\nDay figures are None when the security had not traded on the day it was asked for.",
+        "properties": {
+          "day_unfinished": {
+            "title": "Day Unfinished",
+            "type": "boolean"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "is_old": {
+            "title": "Is Old",
+            "type": "boolean"
+          },
+          "last_price": {
+            "title": "Last Price",
+            "type": "string"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "open": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/ProvenanceStamp"
+          },
+          "trade_date": {
+            "format": "date",
+            "title": "Trade Date",
+            "type": "string"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "last_price",
+          "trade_date",
+          "open",
+          "high",
+          "low",
+          "volume",
+          "day_unfinished",
+          "is_old",
+          "provenance"
+        ],
+        "title": "LatestPriceContract",
+        "type": "object"
+      },
+      "LatestPriceRunContract": {
+        "description": "What one refresh of the latest prices did. It never contains prices.",
+        "properties": {
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "not_priced": {
+            "minimum": 0.0,
+            "title": "Not Priced",
+            "type": "integer"
+          },
+          "priced": {
+            "minimum": 0.0,
+            "title": "Priced",
+            "type": "integer"
+          },
+          "rejected": {
+            "minimum": 0.0,
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "priced",
+          "not_priced",
+          "rejected",
+          "error_code",
+          "error_message",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "LatestPriceRunContract",
+        "type": "object"
+      },
       "ListingStatus": {
         "description": "Trading state of one exchange listing.",
         "enum": [
@@ -1035,6 +1196,43 @@
           }
         },
         "title": "ProfileUpdateRequest",
+        "type": "object"
+      },
+      "ProvenanceStamp": {
+        "description": "Immutable source/timestamp/freshness metadata attached to market or derived records.",
+        "properties": {
+          "adjustment_basis": {
+            "default": "RAW",
+            "minLength": 1,
+            "title": "Adjustment Basis",
+            "type": "string"
+          },
+          "freshness_tier": {
+            "$ref": "#/components/schemas/FreshnessTier"
+          },
+          "ingestion_timestamp": {
+            "format": "date-time",
+            "title": "Ingestion Timestamp",
+            "type": "string"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_timestamp": {
+            "format": "date-time",
+            "title": "Source Timestamp",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "freshness_tier",
+          "source_timestamp",
+          "ingestion_timestamp"
+        ],
+        "title": "ProvenanceStamp",
         "type": "object"
       },
       "QualityIssueContract": {
@@ -2801,6 +2999,119 @@
         "summary": "Get Security List Runs",
         "tags": [
           "Data Sources"
+        ]
+      }
+    },
+    "/api/v1/market_data/latest-prices": {
+      "get": {
+        "description": "Newest prices for up to 100 securities, for the source's approver only.",
+        "operationId": "market_data_latest_prices",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Instrument Id",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LatestPriceContract"
+                  },
+                  "title": "Response Market Data Latest Prices",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Latest Prices",
+        "tags": [
+          "Prices"
+        ]
+      }
+    },
+    "/api/v1/market_data/latest-prices/refreshes": {
+      "get": {
+        "description": "List refreshes and their errors. It returns counts, never prices.",
+        "operationId": "market_data_latest_price_refreshes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LatestPriceRunContract"
+                  },
+                  "title": "Response Market Data Latest Price Refreshes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Latest Price Refreshes",
+        "tags": [
+          "Prices"
         ]
       }
     },

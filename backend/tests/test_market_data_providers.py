@@ -117,10 +117,16 @@ class TestSingleEntryPoint(unittest.TestCase):
         users = {
             str(path.relative_to(source_root))
             for path in source_root.rglob("*.py")
-            if path.name != "upstox.py"
+            if path.name not in ("upstox.py", "upstox_quotes.py")
             and any(
                 name in path.read_text(encoding="utf-8")
-                for name in ("adapters.upstox", "UpstoxHistoricalAdapter", "import upstox")
+                for name in (
+                    "adapters.upstox",
+                    "UpstoxHistoricalAdapter",
+                    "UpstoxQuotesAdapter",
+                    "UpstoxClient",
+                    "import upstox",
+                )
             )
         }
         self.assertEqual(users, {"domains/market_data/providers.py"})

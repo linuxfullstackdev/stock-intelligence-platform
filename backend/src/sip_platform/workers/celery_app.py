@@ -7,6 +7,8 @@ from sip_platform.core.config import Settings, get_settings
 INGESTION_QUEUE = "ingestion"
 PRICE_TASK = "sip_platform.workers.ingest_prices"
 PRICE_INTERVAL_SECONDS = 30 * 60
+LATEST_TASK = "sip_platform.workers.refresh_latest_prices"
+LATEST_INTERVAL_SECONDS = 5 * 60
 QUALITY_TASK = "sip_platform.workers.check_data_quality"
 AUDIT_TASK = "sip_platform.workers.delete_old_audit_events"
 AUDIT_INTERVAL_SECONDS = 60 * 60
@@ -32,13 +34,22 @@ def create_celery_app(settings: Settings | None = None) -> Any:
         task_acks_late=True,
         worker_prefetch_multiplier=1,
         # Its own queue, read by one single-process worker, so provider limits hold.
-        task_routes={PRICE_TASK: {"queue": INGESTION_QUEUE}},
+        task_routes={
+            PRICE_TASK: {"queue": INGESTION_QUEUE},
+            LATEST_TASK: {"queue": INGESTION_QUEUE},
+        },
         beat_schedule={
             "ingest-prices": {
                 "task": PRICE_TASK,
                 "schedule": PRICE_INTERVAL_SECONDS,
                 # Missed runs must not pile up: each run already catches up on its own.
                 "options": {"expires": PRICE_INTERVAL_SECONDS},
+            },
+            # A check, not a download: prices are fetched once per quarter hour in market hours.
+            "refresh-latest-prices": {
+                "task": LATEST_TASK,
+                "schedule": LATEST_INTERVAL_SECONDS,
+                "options": {"expires": LATEST_INTERVAL_SECONDS},
             },
             "delete-old-audit-events": {
                 "task": AUDIT_TASK,
@@ -65,6 +76,13 @@ def create_celery_app(settings: Settings | None = None) -> Any:
         return ingest_prices_once(resolved)
 
     worker_app.task(name=PRICE_TASK)(_ingest_prices)
+
+    def _refresh_latest_prices() -> str:
+        from sip_platform.workers.price_ingestion import refresh_latest_once
+
+        return refresh_latest_once(resolved)
+
+    worker_app.task(name=LATEST_TASK)(_refresh_latest_prices)
 
     def _check_data_quality() -> str:
         from sip_platform.workers.price_ingestion import check_quality_once

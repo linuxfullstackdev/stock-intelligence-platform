@@ -245,6 +245,65 @@ class PriceBarIntraday15mModel(_PriceBarColumns, Base):
     bar_start_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
 
 
+class LatestPriceModel(Base):
+    """Newest price of each security. Replaced at every refresh, so no history is kept (C7)."""
+
+    __tablename__ = "latest_prices"
+    __table_args__ = (
+        CheckConstraint(
+            "freshness_tier IN ('DELAYED_15M', 'SYNTHETIC')", name="ck_latest_prices_tier"
+        ),
+        CheckConstraint("last_price > 0", name="ck_latest_prices_last"),
+        CheckConstraint(
+            "(open IS NULL AND high IS NULL AND low IS NULL AND volume IS NULL) OR "
+            "(open IS NOT NULL AND high IS NOT NULL AND low IS NOT NULL AND volume IS NOT NULL "
+            "AND low > 0 AND low <= open AND open <= high AND volume >= 0)",
+            name="ck_latest_prices_day",
+        ),
+    )
+
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), primary_key=True
+    )
+    freshness_tier: Mapped[str] = mapped_column(String(32), nullable=False)
+    last_price: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    last_trade_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    trade_date_ist: Mapped[date] = mapped_column(Date, nullable=False)
+    open: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    high: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    low: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    volume: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    fetched_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class LatestPriceRunModel(Base):
+    """One refresh of the latest prices (C7)."""
+
+    __tablename__ = "latest_price_runs"
+    __table_args__ = (
+        CheckConstraint("status IN ('SUCCEEDED', 'FAILED')", name="ck_latest_price_runs_status"),
+        Index("ix_latest_price_runs_started", "started_at_utc"),
+    )
+
+    run_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    priced: Mapped[int] = mapped_column(Integer, nullable=False)
+    not_priced: Mapped[int] = mapped_column(Integer, nullable=False)
+    rejected: Mapped[int] = mapped_column(Integer, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    started_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    finished_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class QualityReportModel(Base):
     """Totals of one feed's data-quality check on one day (C5)."""
 

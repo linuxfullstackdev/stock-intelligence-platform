@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from datetime import date, datetime
+from decimal import Decimal
 from typing import NamedTuple, Protocol
 
 from sip_platform.domains.market_data.contracts import (
@@ -21,6 +22,25 @@ class RawResponse(NamedTuple):
     to_date: date
     body: str
     fetched_at: datetime
+
+
+class Quote(NamedTuple):
+    """The day figures are None when the security has not traded on the day of the request."""
+
+    last_price: Decimal
+    last_trade_at: datetime
+    trade_date: date
+    open: Decimal | None
+    high: Decimal | None
+    low: Decimal | None
+    volume: int | None
+    fetched_at: datetime
+
+
+class QuoteBatch(NamedTuple):
+    quotes: dict[str, Quote]  # By ISIN.
+    not_priced: int  # Left out by Upstox, or never traded.
+    rejected: int  # Sent with unusable figures.
 
 
 class ProviderAdapter(Protocol):

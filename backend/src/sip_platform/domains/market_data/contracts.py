@@ -166,6 +166,42 @@ class SecurityListRunContract(BaseModel):
     finished_at: datetime
 
 
+class LatestPriceContract(BaseModel):
+    """Newest known price. The source time is the last trade; the day figures are its day's.
+
+    Day figures are None when the security had not traded on the day it was asked for.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    instrument_id: UUID
+    last_price: Decimal
+    trade_date: date
+    open: Decimal | None
+    high: Decimal | None
+    low: Decimal | None
+    volume: int | None
+    day_unfinished: bool
+    is_old: bool
+    provenance: ProvenanceStamp
+
+
+class LatestPriceRunContract(BaseModel):
+    """What one refresh of the latest prices did. It never contains prices."""
+
+    model_config = ConfigDict(frozen=True)
+
+    run_id: UUID
+    status: RunStatus
+    priced: int = Field(ge=0)
+    not_priced: int = Field(ge=0)
+    rejected: int = Field(ge=0)
+    error_code: str | None
+    error_message: str | None
+    started_at: datetime
+    finished_at: datetime
+
+
 class QualityIssueKind(StrEnum):
     """What a data-quality report can find about one security."""
 
