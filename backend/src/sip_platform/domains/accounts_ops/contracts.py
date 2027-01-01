@@ -135,7 +135,7 @@ class AdminUserUpdateRequest(BaseModel):
 
 
 class AuditEvent(StrEnum):
-    """Account events kept in the security log."""
+    """Account events kept in the security log, and the owner's decisions about price data."""
 
     SIGN_IN_SUCCEEDED = "SIGN_IN_SUCCEEDED"
     SIGN_IN_FAILED = "SIGN_IN_FAILED"
@@ -144,6 +144,7 @@ class AuditEvent(StrEnum):
     ROLES_CHANGED = "ROLES_CHANGED"
     ACCOUNT_ACTIVATED = "ACCOUNT_ACTIVATED"
     ACCOUNT_DEACTIVATED = "ACCOUNT_DEACTIVATED"
+    PRICE_ANSWER = "PRICE_ANSWER"
 
 
 class AuditEventContract(BaseModel):

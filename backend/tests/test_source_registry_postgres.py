@@ -27,6 +27,7 @@ class TestSourceRegistryMigration(PostgresTestCase):
                 ("nse_eod_files", "EOD", "PENDING"),
                 ("synthetic_dev_fixture", "SYNTHETIC", "APPROVED"),
                 ("upstox_15m", "DELAYED_15M", "PENDING"),
+                ("upstox_corporate_actions", "EOD", "PENDING"),
                 ("upstox_eod", "EOD", "PENDING"),
                 ("upstox_instruments", "EOD", "PENDING"),
                 ("upstox_latest", "DELAYED_15M", "PENDING"),

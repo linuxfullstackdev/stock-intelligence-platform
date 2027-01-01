@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from sip_platform.shared_finance.provenance import FreshnessTier, ProvenanceStamp
+from sip_platform.shared_finance.timezones import to_ist
 
 
 class PermittedUse(StrEnum):
@@ -267,11 +268,162 @@ class IngestionRunPage(BaseModel):
     offset: int
 
 
+class CorporateActionKind(StrEnum):
+    """Only splits and bonuses change prices. The others are kept as records."""
+
+    SPLIT = "SPLIT"
+    BONUS = "BONUS"
+    DIVIDEND = "DIVIDEND"
+    RIGHTS = "RIGHTS"
+    OTHER = "OTHER"
+
+
+class CorporateActionContract(BaseModel):
+    """One recorded event. `price_factor` is None when it does not change prices or is unusable."""
+
+    model_config = ConfigDict(frozen=True)
+
+    action_id: UUID
+    instrument_id: UUID
+    kind: CorporateActionKind
+    ex_date: date
+    ratio: str | None
+    price_factor: str | None
+    dividend_per_share: Decimal | None
+    recorded_by_owner: bool
+    source_url: str | None
+    reason: str | None
+    recorded_at: datetime
+    withdrawn_at: datetime | None
+
+
+class AdjustmentCheckContract(BaseModel):
+    """Whether one feed's prices were already adjusted for an ex-date, and how that was decided."""
+
+    model_config = ConfigDict(frozen=True)
+
+    source_id: str
+    ex_date: date
+    price_factor: str | None
+    state: str
+    method: str
+    formula_version: str
+    checked_at: datetime
+
+
+class CorporateActionsContract(BaseModel):
+    """Everything known about one security's events."""
+
+    model_config = ConfigDict(frozen=True)
+
+    instrument_id: UUID
+    records_from: date | None
+    last_read_at: datetime | None
+    actions: tuple[CorporateActionContract, ...]
+    checks: tuple[AdjustmentCheckContract, ...]
+
+
+class PriceBreakContract(BaseModel):
+    """An unexplained jump in daily prices. `ratio` is the open over the previous close."""
+
+    model_config = ConfigDict(frozen=True)
+
+    instrument_id: UUID
+    day: date
+    previous_day: date
+    ratio: Decimal
+    found_at: datetime
+
+
+class PriceBreakPage(BaseModel):
+    """Bounded page of open jumps, newest day first."""
+
+    model_config = ConfigDict(frozen=True)
+
+    items: tuple[PriceBreakContract, ...]
+    total: int = Field(ge=0)
+    limit: int
+    offset: int
+
+
+class _OwnerStatement(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    reason: str = Field(min_length=5, max_length=500)
+
+
+_SourceUrl = Field(max_length=500, pattern=r"^https://[^\s]+$")
+
+
+class OwnerActionRequest(_OwnerStatement):
+    """A split or bonus the provider did not list. The ratio is written as in its notices.
+
+    Split: new face value to old face value. Bonus: new shares to shares held.
+    """
+
+    instrument_id: UUID
+    kind: Literal[CorporateActionKind.SPLIT, CorporateActionKind.BONUS]
+    ex_date: date
+    ratio: str = Field(max_length=32)
+    source_url: str = _SourceUrl
+
+
+class OwnerCheckRequest(_OwnerStatement):
+    """The owner settles an event that the tests could not."""
+
+    instrument_id: UUID
+    ex_date: date
+    already_adjusted: bool
+    source_url: str = _SourceUrl
+
+
+class OwnerMoveRequest(_OwnerStatement):
+    """The owner says whether a jump was a real price move. False takes an earlier answer back."""
+
+    instrument_id: UUID
+    day: date
+    is_real: bool
+
+
+class PriceSeriesContract(BaseModel):
+    """Prices of one security on one scale, with what is known about that scale.
+
+    Indicators and returns may use `comparable_bars` only. `comparable_from` is None when no bar
+    can be used. Events before `records_from` are found only if they left a large jump.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    bars: tuple[MarketBarContract, ...]
+    adjustment_basis: Literal["SPLIT_BONUS_ADJUSTED", "UNCONFIRMED"]
+    comparable_from: date | None
+    breaks: tuple[date, ...]
+    records_from: date | None
+    applied_events: tuple[AdjustmentCheckContract, ...]
+    formula_version: str
+
+    @property
+    def comparable_bars(self) -> tuple[MarketBarContract, ...]:
+        first = self.comparable_from
+        if first is None:
+            return ()
+        return tuple(bar for bar in self.bars if to_ist(bar.bar_timestamp).date() >= first)
+
+
 class MarketDataPort(Protocol):
     """Boundary port exposed by market_data to downstream technicals/screener/trading_lab."""
 
     def get_bars(
         self, session: Session, query: BarQuery, *, source_id: str, viewer_user_id: UUID
     ) -> tuple[MarketBarContract, ...]:
-        """Return current bars from one source, oldest first, if this user may see that source."""
+        """Return bars as received from one source, oldest first, if this user may see it.
+
+        Their scale can differ before and after a split. Use `get_series` to calculate anything.
+        """
+        ...
+
+    def get_series(
+        self, session: Session, query: BarQuery, *, source_id: str, viewer_user_id: UUID
+    ) -> PriceSeriesContract:
+        """Return bars adjusted for splits and bonuses, and from which day they are comparable."""
         ...

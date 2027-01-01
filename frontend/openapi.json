@@ -1,6 +1,59 @@
 {
   "components": {
     "schemas": {
+      "AdjustmentCheckContract": {
+        "description": "Whether one feed's prices were already adjusted for an ex-date, and how that was decided.",
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "ex_date": {
+            "format": "date",
+            "title": "Ex Date",
+            "type": "string"
+          },
+          "formula_version": {
+            "title": "Formula Version",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "price_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Factor"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "ex_date",
+          "price_factor",
+          "state",
+          "method",
+          "formula_version",
+          "checked_at"
+        ],
+        "title": "AdjustmentCheckContract",
+        "type": "object"
+      },
       "AdminUserUpdateRequest": {
         "additionalProperties": false,
         "description": "Admin-only role and activation management payload.",
@@ -46,7 +99,7 @@
         "type": "string"
       },
       "AuditEvent": {
-        "description": "Account events kept in the security log.",
+        "description": "Account events kept in the security log, and the owner's decisions about price data.",
         "enum": [
           "SIGN_IN_SUCCEEDED",
           "SIGN_IN_FAILED",
@@ -54,7 +107,8 @@
           "REGISTERED",
           "ROLES_CHANGED",
           "ACCOUNT_ACTIVATED",
-          "ACCOUNT_DEACTIVATED"
+          "ACCOUNT_DEACTIVATED",
+          "PRICE_ANSWER"
         ],
         "title": "AuditEvent",
         "type": "string"
@@ -188,6 +242,190 @@
           "tokens"
         ],
         "title": "AuthSessionResponse",
+        "type": "object"
+      },
+      "CorporateActionContract": {
+        "description": "One recorded event. `price_factor` is None when it does not change prices or is unusable.",
+        "properties": {
+          "action_id": {
+            "format": "uuid",
+            "title": "Action Id",
+            "type": "string"
+          },
+          "dividend_per_share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dividend Per Share"
+          },
+          "ex_date": {
+            "format": "date",
+            "title": "Ex Date",
+            "type": "string"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CorporateActionKind"
+          },
+          "price_factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Factor"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by_owner": {
+            "title": "Recorded By Owner",
+            "type": "boolean"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "action_id",
+          "instrument_id",
+          "kind",
+          "ex_date",
+          "ratio",
+          "price_factor",
+          "dividend_per_share",
+          "recorded_by_owner",
+          "source_url",
+          "reason",
+          "recorded_at",
+          "withdrawn_at"
+        ],
+        "title": "CorporateActionContract",
+        "type": "object"
+      },
+      "CorporateActionKind": {
+        "description": "Only splits and bonuses change prices. The others are kept as records.",
+        "enum": [
+          "SPLIT",
+          "BONUS",
+          "DIVIDEND",
+          "RIGHTS",
+          "OTHER"
+        ],
+        "title": "CorporateActionKind",
+        "type": "string"
+      },
+      "CorporateActionsContract": {
+        "description": "Everything known about one security's events.",
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/CorporateActionContract"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AdjustmentCheckContract"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "records_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Records From"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "records_from",
+          "last_read_at",
+          "actions",
+          "checks"
+        ],
+        "title": "CorporateActionsContract",
         "type": "object"
       },
       "DataLayer": {
@@ -1133,6 +1371,132 @@
         "title": "NameVersion",
         "type": "object"
       },
+      "OwnerActionRequest": {
+        "additionalProperties": false,
+        "description": "A split or bonus the provider did not list. The ratio is written as in its notices.\n\nSplit: new face value to old face value. Bonus: new shares to shares held.",
+        "properties": {
+          "ex_date": {
+            "format": "date",
+            "title": "Ex Date",
+            "type": "string"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "SPLIT",
+              "BONUS"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ratio": {
+            "maxLength": 32,
+            "title": "Ratio",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_url": {
+            "maxLength": 500,
+            "pattern": "^https://[^\\s]+$",
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "instrument_id",
+          "kind",
+          "ex_date",
+          "ratio",
+          "source_url"
+        ],
+        "title": "OwnerActionRequest",
+        "type": "object"
+      },
+      "OwnerCheckRequest": {
+        "additionalProperties": false,
+        "description": "The owner settles an event that the tests could not.",
+        "properties": {
+          "already_adjusted": {
+            "title": "Already Adjusted",
+            "type": "boolean"
+          },
+          "ex_date": {
+            "format": "date",
+            "title": "Ex Date",
+            "type": "string"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_url": {
+            "maxLength": 500,
+            "pattern": "^https://[^\\s]+$",
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "instrument_id",
+          "ex_date",
+          "already_adjusted",
+          "source_url"
+        ],
+        "title": "OwnerCheckRequest",
+        "type": "object"
+      },
+      "OwnerMoveRequest": {
+        "additionalProperties": false,
+        "description": "The owner says whether a jump was a real price move. False takes an earlier answer back.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "is_real": {
+            "title": "Is Real",
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "instrument_id",
+          "day",
+          "is_real"
+        ],
+        "title": "OwnerMoveRequest",
+        "type": "object"
+      },
       "PermittedUse": {
         "description": "Vendor licensing constraints tracked in source_registry (ADR-004).",
         "enum": [
@@ -1143,6 +1507,77 @@
         ],
         "title": "PermittedUse",
         "type": "string"
+      },
+      "PriceBreakContract": {
+        "description": "An unexplained jump in daily prices. `ratio` is the open over the previous close.",
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "found_at": {
+            "format": "date-time",
+            "title": "Found At",
+            "type": "string"
+          },
+          "instrument_id": {
+            "format": "uuid",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "previous_day": {
+            "format": "date",
+            "title": "Previous Day",
+            "type": "string"
+          },
+          "ratio": {
+            "title": "Ratio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "day",
+          "previous_day",
+          "ratio",
+          "found_at"
+        ],
+        "title": "PriceBreakContract",
+        "type": "object"
+      },
+      "PriceBreakPage": {
+        "description": "Bounded page of open jumps, newest day first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PriceBreakContract"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "PriceBreakPage",
+        "type": "object"
       },
       "ProfileUpdateRequest": {
         "additionalProperties": false,
@@ -2712,6 +3147,294 @@
         "summary": "Get Domain Status",
         "tags": [
           "Trade Journal"
+        ]
+      }
+    },
+    "/api/v1/market_data/corporate-actions": {
+      "post": {
+        "description": "Record a split or bonus the provider did not list, with a link to its notice.",
+        "operationId": "market_data_record_corporate_action",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorporateActionContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Corporate Action",
+        "tags": [
+          "Prices"
+        ]
+      }
+    },
+    "/api/v1/market_data/corporate-actions/checks": {
+      "post": {
+        "description": "Say whether the provider already adjusted its prices for an ex-date.",
+        "operationId": "market_data_settle_corporate_action",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Check",
+        "tags": [
+          "Prices"
+        ]
+      }
+    },
+    "/api/v1/market_data/corporate-actions/price-breaks": {
+      "get": {
+        "description": "List unexplained jumps in daily prices that wait for the owner.",
+        "operationId": "market_data_price_breaks",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1000000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceBreakPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Price Breaks",
+        "tags": [
+          "Prices"
+        ]
+      }
+    },
+    "/api/v1/market_data/corporate-actions/price-breaks/answers": {
+      "post": {
+        "description": "Say whether a jump was a real price move, or take that answer back.",
+        "operationId": "market_data_answer_price_break",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerMoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Move Answer",
+        "tags": [
+          "Prices"
+        ]
+      }
+    },
+    "/api/v1/market_data/corporate-actions/{action_id}/withdraw": {
+      "post": {
+        "description": "Take back a record made by the owner.",
+        "operationId": "market_data_withdraw_corporate_action",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Action Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorporateActionContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Withdrawal",
+        "tags": [
+          "Prices"
+        ]
+      }
+    },
+    "/api/v1/market_data/corporate-actions/{instrument_id}": {
+      "get": {
+        "description": "List one security's events and whether the provider's prices include them.",
+        "operationId": "market_data_corporate_actions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instrument_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Instrument Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorporateActionsContract"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Corporate Actions",
+        "tags": [
+          "Prices"
         ]
       }
     },

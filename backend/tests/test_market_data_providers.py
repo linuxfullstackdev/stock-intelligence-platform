@@ -117,13 +117,14 @@ class TestSingleEntryPoint(unittest.TestCase):
         users = {
             str(path.relative_to(source_root))
             for path in source_root.rglob("*.py")
-            if path.name not in ("upstox.py", "upstox_quotes.py")
+            if path.name not in ("upstox.py", "upstox_quotes.py", "upstox_corporate_actions.py")
             and any(
                 name in path.read_text(encoding="utf-8")
                 for name in (
                     "adapters.upstox",
                     "UpstoxHistoricalAdapter",
                     "UpstoxQuotesAdapter",
+                    "UpstoxCorporateActionsAdapter",
                     "UpstoxClient",
                     "import upstox",
                 )

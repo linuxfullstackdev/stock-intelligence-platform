@@ -38,6 +38,7 @@ from sip_platform.domains.instruments.router import router as instruments_router
 from sip_platform.domains.journal.router import router as journal_router
 from sip_platform.domains.market_data.errors import SourceNotApprovedError
 from sip_platform.domains.market_data.router import (
+    actions_admin_router,
     latest_admin_router,
     quality_admin_router,
     runs_admin_router,
@@ -219,6 +220,10 @@ def create_app(
     )
     api_router.include_router(
         sources_admin_router,
+        dependencies=[Depends(_require_admin_actor)],
+    )
+    api_router.include_router(
+        actions_admin_router,
         dependencies=[Depends(_require_admin_actor)],
     )
     api_router.include_router(

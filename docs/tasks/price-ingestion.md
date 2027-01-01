@@ -51,7 +51,8 @@ download changes nothing, a correction never erases the old value, and every bar
 - The job has nothing to fetch until the NSE security list is loaded (C6, `security-list.md`).
 - Prices are requested by today's ISIN. For Kotak Mahindra Bank and Bajaj Finance, whose ISINs
   changed with a split, Upstox returned daily history from before the change (2026-12-29).
-- Bars carry adjustment basis `UNCONFIRMED` and must not be used for returns (C4).
+- Bars carry adjustment basis `UNCONFIRMED`. For anything calculated, use `get_series` (C4,
+  `corporate-actions.md`), which also decides when a whole history is downloaded again.
 - An empty answer counts as success. Finding missing days is C5.
 
 ## What the first real test showed (2026-12-29)

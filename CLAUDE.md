@@ -137,9 +137,9 @@ Never read the full dataset into context:
 - Keep test fixtures small. Never commit vendor data. Repeat this rule in Gemini specs.
 
 # Calculation rules
-Where each formula is defined (only the first one exists today; the rest are planned):
+Where each formula is defined (the first two exist today; the rest are planned):
 - Decimal, rounding, safe division: `shared_finance/decimals.py`
-- Split, bonus and dividend adjustment: `domains/market_data/` (C4)
+- Split and bonus adjustment: `domains/market_data/adjustments.py` (C4); use `get_series`
 - Fundamental ratios: versioned formula registry in `domains/fundamentals/` (D2, D3)
 - Technical indicators: `domains/technicals/` (F2)
 - Fund returns and risk: `domains/mutual_funds/` (G2)
@@ -166,8 +166,8 @@ How each formula is verified:
 `docs/planning/CHECKPOINT.md` and Jira are the live record. Update this when a task changes.
 - Done: A1-A3 governance, B1 skeleton, B2 Docker setup (with the SIP-18 fix), B3 CI, B4 auth, roles and profile.
 - Merged, awaiting owner sign-off: C1 instrument master and C2 source registry with Upstox adapter.
-- In progress: C7 latest prices (SIP-66), C3 price ingestion, C5 data quality, C6 security list (first real test 2026-12-29).
-- Not started: C4 corporate actions, D1-D3 fundamentals, E screener, F technicals, G mutual funds,
+- In progress: C4 splits and bonuses (SIP-24), C7 latest prices (SIP-66), C3 price ingestion, C5 data quality, C6 security list (first real test 2026-12-29).
+- Not started: D1-D3 fundamentals, E screener, F technicals, G mutual funds,
   H portfolio, I trading lab, J AI research, K academy, L journal, M hardening.
 - 10 of 12 domains are skeletons, and every frontend page is a placeholder with no login screen.
 - In progress: B5 (SIP-63) sign-in limits and security log, needed before any deployment.

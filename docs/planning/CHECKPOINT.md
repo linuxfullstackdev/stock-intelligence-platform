@@ -53,7 +53,7 @@
 | C1 | SIP-21 | Instrument/security master | 2 | P0 | In Progress | `A1, A2`; built on `feature/SIP-21-instrument-master`, spec in `docs/tasks/instruments.md`; awaiting owner review |
 | C2 | SIP-22 | Provider adapter and source registry | 2 | P0 | In Progress | `A2`; owner chose Upstox; built on `feature/SIP-22-source-registry`, spec in `docs/tasks/source-registry.md` |
 | C3 | SIP-23 | Market-data ingestion pipeline | 2 | P0 | In Progress | `C1, C2`; built on `feature/SIP-23-price-ingestion`, spec in `docs/tasks/price-ingestion.md` |
-| C4 | SIP-24 | Corporate actions and adjusted prices | 2 | P1 | To Do | `ADR-001`, `ADR-004` + vendor/licensing verification (`#2`, `#3`) |
+| C4 | SIP-24 | Corporate actions and adjusted prices | 2 | P1 | In Progress | `C1, C2, C3`; formulas approved 2027-01-01; spec in `docs/tasks/corporate-actions.md` |
 | C5 | SIP-25 | Data quality and freshness monitoring | 2 | P0 | In Progress | `C2, C3`; built on `feature/SIP-25-data-quality`, spec in `docs/tasks/data-quality.md` |
 | C6 | SIP-65 | NSE security list from Upstox | 2 | P0 | In Progress | `C1, C2, C3`; built on `feature/SIP-65-security-list`, spec in `docs/tasks/security-list.md` |
 | C7 | SIP-66 | Today's prices, refreshed every 15 minutes | 2 | P0 | In Progress | `C2, C3, C6`; spec in `docs/tasks/latest-prices.md` |

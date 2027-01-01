@@ -4,21 +4,36 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query, Request, status
 
+from sip_platform.core.config import Settings
 from sip_platform.core.dependencies import ActorUserIdDep, DbSessionDep
 from sip_platform.domains._base import build_domain_status_router
 from sip_platform.domains.market_data.contracts import (
+    CorporateActionContract,
+    CorporateActionsContract,
     DataSourceContract,
     IngestionRunPage,
     LatestPriceContract,
     LatestPriceRunContract,
+    OwnerActionRequest,
+    OwnerCheckRequest,
+    OwnerMoveRequest,
+    PriceBreakPage,
     QualityIssueKind,
     QualityIssuePage,
     QualityReportContract,
     RunStatus,
     SecurityListRunContract,
     SourceApprovalRequest,
+)
+from sip_platform.domains.market_data.corporate_actions import (
+    answer_move,
+    list_actions,
+    list_breaks,
+    record_owner_action,
+    settle_by_owner,
+    withdraw_owner_action,
 )
 from sip_platform.domains.market_data.jobs import list_runs
 from sip_platform.domains.market_data.latest_prices import list_refreshes, read_latest
@@ -38,7 +53,100 @@ quality_admin_router = APIRouter(prefix="/market_data/data-quality", tags=["Data
 
 latest_admin_router = APIRouter(prefix="/market_data/latest-prices", tags=["Prices"])
 
+actions_admin_router = APIRouter(prefix="/market_data/corporate-actions", tags=["Prices"])
+
 _registry = SourceRegistryService()
+
+
+def _settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+@actions_admin_router.get(
+    "/price-breaks", response_model=PriceBreakPage, operation_id="market_data_price_breaks"
+)
+def get_price_breaks(
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> PriceBreakPage:
+    """List unexplained jumps in daily prices that wait for the owner."""
+    return list_breaks(session, viewer_user_id=actor_user_id, limit=limit, offset=offset)
+
+
+@actions_admin_router.post(
+    "/price-breaks/answers",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="market_data_answer_price_break",
+)
+def post_move_answer(
+    body: OwnerMoveRequest, session: DbSessionDep, actor_user_id: ActorUserIdDep
+) -> None:
+    """Say whether a jump was a real price move, or take that answer back."""
+    answer_move(session, body, owner_user_id=actor_user_id, current=datetime.now(tz=UTC))
+
+
+@actions_admin_router.post(
+    "/checks",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="market_data_settle_corporate_action",
+)
+def post_check(
+    body: OwnerCheckRequest, session: DbSessionDep, actor_user_id: ActorUserIdDep
+) -> None:
+    """Say whether the provider already adjusted its prices for an ex-date."""
+    settle_by_owner(session, body, owner_user_id=actor_user_id, current=datetime.now(tz=UTC))
+
+
+@actions_admin_router.post(
+    "",
+    response_model=CorporateActionContract,
+    status_code=status.HTTP_201_CREATED,
+    operation_id="market_data_record_corporate_action",
+)
+def post_corporate_action(
+    body: OwnerActionRequest,
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    settings: Annotated[Settings, Depends(_settings)],
+) -> CorporateActionContract:
+    """Record a split or bonus the provider did not list, with a link to its notice."""
+    return record_owner_action(
+        session, body, settings, owner_user_id=actor_user_id, current=datetime.now(tz=UTC)
+    )
+
+
+@actions_admin_router.post(
+    "/{action_id}/withdraw",
+    response_model=CorporateActionContract,
+    operation_id="market_data_withdraw_corporate_action",
+)
+def post_withdrawal(
+    action_id: UUID,
+    session: DbSessionDep,
+    actor_user_id: ActorUserIdDep,
+    settings: Annotated[Settings, Depends(_settings)],
+) -> CorporateActionContract:
+    """Take back a record made by the owner."""
+    return withdraw_owner_action(
+        session, action_id, settings, owner_user_id=actor_user_id, current=datetime.now(tz=UTC)
+    )
+
+
+@actions_admin_router.get(
+    "/{instrument_id}",
+    response_model=CorporateActionsContract,
+    operation_id="market_data_corporate_actions",
+)
+def get_corporate_actions(
+    instrument_id: UUID, session: DbSessionDep, actor_user_id: ActorUserIdDep
+) -> CorporateActionsContract:
+    """List one security's events and whether the provider's prices include them."""
+    return list_actions(
+        session, instrument_id, viewer_user_id=actor_user_id, current=datetime.now(tz=UTC)
+    )
 
 
 @latest_admin_router.get(
