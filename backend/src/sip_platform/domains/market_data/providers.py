@@ -10,6 +10,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from sip_platform.core.config import Settings
 from sip_platform.domains.market_data.adapters.rate_limit import RateLimiter
 from sip_platform.domains.market_data.adapters.upstox import UpstoxHistoricalAdapter
+from sip_platform.domains.market_data.adapters.upstox_corporate_actions import (
+    UpstoxCorporateActionsAdapter,
+)
 from sip_platform.domains.market_data.adapters.upstox_instruments import (
     UpstoxInstrumentsAdapter,
 )
@@ -20,6 +23,7 @@ from sip_platform.domains.market_data.registry import SourceRegistryService
 
 SECURITY_LIST_SOURCE = "upstox_instruments"
 LATEST_PRICE_SOURCE = "upstox_latest"
+CORPORATE_ACTION_SOURCE = "upstox_corporate_actions"
 _registry = SourceRegistryService()
 _limiters: dict[str, RateLimiter] = {}
 _limiters_lock = threading.Lock()
@@ -30,6 +34,8 @@ def open_upstox(
     source_id: str,
     settings: Settings,
     client: httpx.Client,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(tz=UTC),
 ) -> UpstoxHistoricalAdapter:
     """Build an adapter that re-reads the source's approval before every request."""
 
@@ -41,7 +47,7 @@ def open_upstox(
     if settings.upstox_analytics_token is None:
         raise ProviderError("SIP_UPSTOX_ANALYTICS_TOKEN is not set.")
     return UpstoxHistoricalAdapter(
-        load_source, settings.upstox_analytics_token, client, _shared_limiter(source)
+        load_source, settings.upstox_analytics_token, client, _shared_limiter(source), now=now
     )
 
 
@@ -62,6 +68,27 @@ def open_upstox_quotes(
     if settings.upstox_analytics_token is None:
         raise ProviderError("SIP_UPSTOX_ANALYTICS_TOKEN is not set.")
     return UpstoxQuotesAdapter(
+        load_source, settings.upstox_analytics_token, client, _shared_limiter(source), now=now
+    )
+
+
+def open_upstox_corporate_actions(
+    session_factory: sessionmaker[Session],
+    settings: Settings,
+    client: httpx.Client,
+    *,
+    now: Callable[[], datetime] = lambda: datetime.now(tz=UTC),
+) -> UpstoxCorporateActionsAdapter:
+    """Build the corporate-actions reader, with the same approval gate and shared limiter."""
+
+    def load_source() -> DataSourceContract:
+        with session_factory() as session:
+            return _registry.require_approved(session, CORPORATE_ACTION_SOURCE)
+
+    source = load_source()
+    if settings.upstox_analytics_token is None:
+        raise ProviderError("SIP_UPSTOX_ANALYTICS_TOKEN is not set.")
+    return UpstoxCorporateActionsAdapter(
         load_source, settings.upstox_analytics_token, client, _shared_limiter(source), now=now
     )
 

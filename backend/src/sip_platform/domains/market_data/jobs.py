@@ -20,7 +20,13 @@ from sip_platform.domains.instruments.contracts import (
     SecurityType,
 )
 from sip_platform.domains.market_data.contracts import BarRequest, IngestionRunPage, RunStatus
+from sip_platform.domains.market_data.corporate_actions import (
+    after_download,
+    history_start,
+    read_due_records,
+)
 from sip_platform.domains.market_data.errors import ProviderBusyError, SourceNotApprovedError
+from sip_platform.domains.market_data.history import FEEDS, open_refreshes
 from sip_platform.domains.market_data.ingestion import ingest_prices, next_range, run_to_contract
 from sip_platform.domains.market_data.latest_prices import refresh_if_due
 from sip_platform.domains.market_data.models import IngestionRunModel
@@ -29,7 +35,7 @@ from sip_platform.domains.market_data.security_list import load_if_due
 from sip_platform.shared_finance.timezones import IST_ZONE, to_ist
 
 _log = logging.getLogger(__name__)
-_FEEDS = (("upstox_eod", "1d"), ("upstox_15m", "15m"))
+_FEEDS = FEEDS
 _PAGE = 500
 # The job runs every 30 minutes and must finish before the next one is due.
 TIME_BUDGET_SECONDS = 20 * 60
@@ -69,18 +75,29 @@ def run_price_job(
             return JobSummary("provider_busy")
         with session_factory() as session:
             targets = _targets(session, instruments)
+        # Before the prices, so a new split or bonus starts its full download in this job.
+        paused = read_due_records(
+            session_factory,
+            targets,
+            settings,
+            client,
+            now=now,
+            out_of_time=lambda: clock() >= deadline,
+            before_each=lambda: refresh_if_due(
+                session_factory, lambda: targets, settings, client, now=now
+            ),
+        )
+        if paused is not None:
+            return JobSummary("provider_busy")
         for source_id, timeframe in _FEEDS:
-            backfill = (
-                settings.price_backfill_days_eod
-                if timeframe == "1d"
-                else settings.price_backfill_days_15m
-            )
             try:
-                adapter = open_upstox(session_factory, source_id, settings, client)
+                adapter = open_upstox(session_factory, source_id, settings, client, now=now)
             except DomainError as exc:
                 _log.warning("Feed %s cannot be opened: %s", source_id, exc.code)
                 outcome = "feed_unavailable"
                 continue
+            with session_factory() as session:
+                refreshing = open_refreshes(session, source_id)
             in_a_row = 0
             for instrument_id, isin in targets:
                 if clock() >= deadline:
@@ -92,6 +109,7 @@ def run_price_job(
                 if refreshed == ProviderBusyError.code:
                     return JobSummary("provider_busy", succeeded, failed)
                 current = now()
+                today = to_ist(current).date()
                 with session_factory() as session:
                     if _failures_today(session, source_id, instrument_id, timeframe, current) >= (
                         MAX_FAILURES_PER_DAY
@@ -102,10 +120,13 @@ def run_price_job(
                         source_id,
                         instrument_id,
                         timeframe,
-                        today_ist=to_ist(current).date(),
-                        backfill_days=backfill,
+                        today_ist=today,
+                        backfill_days=(today - history_start(settings, timeframe, today)).days,
                     )
                 if dates is None:
+                    # Complete, but an earlier job was stopped before it could say so.
+                    if instrument_id in refreshing:
+                        _settle(session_factory, instrument_id, source_id, timeframe, settings, now)
                     continue
                 request = BarRequest.model_validate(
                     {
@@ -142,6 +163,7 @@ def run_price_job(
                     succeeded, in_a_row = succeeded + 1, 0
                     if run.to_date < request.to_date:  # Stopped part-way; the next job continues.
                         return JobSummary("out_of_time", succeeded, failed)
+                    _settle(session_factory, instrument_id, source_id, timeframe, settings, now)
                     continue
                 failed, in_a_row = failed + 1, in_a_row + 1
                 if code == ProviderBusyError.code:  # It blocks the account, so both feeds stop.
@@ -152,6 +174,22 @@ def run_price_job(
                     outcome = "feed_stopped"
                     break
         return JobSummary(outcome, succeeded, failed)
+
+
+def _settle(
+    session_factory: sessionmaker[Session],
+    instrument_id: UUID,
+    source_id: str,
+    timeframe: str,
+    settings: Settings,
+    now: Callable[[], datetime],
+) -> None:
+    """Decide splits and bonuses after a download. A failure leaves them open, which is safe."""
+    try:
+        after_download(session_factory, instrument_id, source_id, timeframe, settings, now())
+    except Exception as exc:
+        # Only the type: a database error's text can contain the prices.
+        _log.error("The price scale of %s was not settled: %s", instrument_id, type(exc).__name__)
 
 
 def run_latest_price_job(

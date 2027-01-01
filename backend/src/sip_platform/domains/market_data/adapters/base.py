@@ -3,10 +3,12 @@
 from collections.abc import Iterator
 from datetime import date, datetime
 from decimal import Decimal
-from typing import NamedTuple, Protocol
+from fractions import Fraction
+from typing import Any, NamedTuple, Protocol
 
 from sip_platform.domains.market_data.contracts import (
     BarRequest,
+    CorporateActionKind,
     DataSourceLicenceContract,
     MarketBarContract,
     PermittedUse,
@@ -41,6 +43,18 @@ class QuoteBatch(NamedTuple):
     quotes: dict[str, Quote]  # By ISIN.
     not_priced: int  # Left out by Upstox, or never traded.
     rejected: int  # Sent with unusable figures.
+
+
+class ActionRecord(NamedTuple):
+    """One record as sent. `factor` is None unless it is a usable split or bonus."""
+
+    kind: CorporateActionKind
+    ex_date: date
+    ratio: str | None
+    factor: Fraction | None
+    amount: Decimal | None
+    record: dict[str, Any]
+    record_sha256: str
 
 
 class ProviderAdapter(Protocol):

@@ -359,3 +359,202 @@ class QualityIssueModel(Base):
     dates: Mapped[list[date]] = mapped_column(
         ARRAY(Date).with_variant(JSON(), "sqlite"), nullable=False
     )
+
+
+class CorporateActionModel(Base):
+    """One event as recorded. A corrected record is a new row and the old one is withdrawn."""
+
+    __tablename__ = "corporate_actions"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('SPLIT', 'BONUS', 'DIVIDEND', 'RIGHTS', 'OTHER')",
+            name="ck_corporate_actions_kind",
+        ),
+        CheckConstraint(
+            "(factor_numerator IS NULL) = (factor_denominator IS NULL)",
+            name="ck_corporate_actions_factor_pair",
+        ),
+        CheckConstraint(
+            "factor_numerator IS NULL OR (kind IN ('SPLIT', 'BONUS') "
+            "AND factor_numerator > 0 AND factor_denominator > 0)",
+            name="ck_corporate_actions_factor",
+        ),
+        CheckConstraint(
+            "(owner_user_id IS NULL AND record_sha256 IS NOT NULL) OR (owner_user_id IS NOT NULL "
+            "AND source_url IS NOT NULL AND reason IS NOT NULL AND factor_numerator IS NOT NULL)",
+            name="ck_corporate_actions_origin",
+        ),
+        Index("ix_corporate_actions_instrument", "instrument_id", "ex_date"),
+    )
+
+    action_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    ex_date: Mapped[date] = mapped_column(Date, nullable=False)
+    ratio: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    factor_numerator: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    factor_denominator: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    amount: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
+    record: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    record_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    owner_user_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.user_id", ondelete="RESTRICT"), nullable=True
+    )
+    source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    recorded_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    withdrawn_at_utc: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class CorporateActionReadModel(Base):
+    """One request for a security's records. It shows which periods the records can cover."""
+
+    __tablename__ = "corporate_action_reads"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('SUCCEEDED', 'FAILED')", name="ck_corporate_action_reads_status"
+        ),
+        Index("ix_corporate_action_reads_instrument", "instrument_id", "read_at_utc"),
+    )
+
+    read_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    listed: Mapped[int] = mapped_column(Integer, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    read_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class CorporateActionCheckModel(Base):
+    """One decision on whether a feed was already adjusted for an ex-date. The newest counts."""
+
+    __tablename__ = "corporate_action_checks"
+    __table_args__ = (
+        CheckConstraint(
+            "state IN ('ADJUSTED', 'NOT_ADJUSTED', 'UNCLEAR', 'NO_BARS')",
+            name="ck_corporate_action_checks_state",
+        ),
+        CheckConstraint(
+            "method IN ('REWRITE', 'GAP', 'RECORD', 'OWNER')",
+            name="ck_corporate_action_checks_method",
+        ),
+        CheckConstraint(
+            "method <> 'OWNER' OR (owner_user_id IS NOT NULL AND source_url IS NOT NULL "
+            "AND reason IS NOT NULL)",
+            name="ck_corporate_action_checks_owner",
+        ),
+        Index("ix_corporate_action_checks_series", "instrument_id", "source_id", "ex_date"),
+    )
+
+    # Ascending, so the newest of two checks made at the same moment is still known.
+    check_id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    ex_date: Mapped[date] = mapped_column(Date, nullable=False)
+    factor_numerator: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    factor_denominator: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    state: Mapped[str] = mapped_column(String(16), nullable=False)
+    method: Mapped[str] = mapped_column(String(16), nullable=False)
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    formula_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    owner_user_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.user_id", ondelete="RESTRICT"), nullable=True
+    )
+    source_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    checked_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class HistoryRefreshModel(Base):
+    """A full new download asked for, because older prices may be on another scale."""
+
+    __tablename__ = "history_refreshes"
+    __table_args__ = (
+        CheckConstraint("reason IN ('REWRITTEN', 'NEW_EVENT')", name="ck_history_refreshes_reason"),
+        Index("ix_history_refreshes_series", "instrument_id", "source_id", "requested_at_utc"),
+    )
+
+    refresh_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("source_registry.source_id", ondelete="RESTRICT"), nullable=False
+    )
+    reason: Mapped[str] = mapped_column(String(16), nullable=False)
+    requested_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    # Newest day with a stored bar that the full download left out, so it kept its old scale.
+    left_out_day: Mapped[date | None] = mapped_column(Date, nullable=True)
+    finished_at_utc: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PriceBreakModel(Base):
+    """Open jumps in daily prices, worked out again after each download."""
+
+    __tablename__ = "price_breaks"
+
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    source_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("source_registry.source_id", ondelete="RESTRICT"),
+        primary_key=True,
+    )
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    previous_day: Mapped[date] = mapped_column(Date, nullable=False)
+    ratio: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    found_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PriceMoveAnswerModel(Base):
+    """The owner's answers on jumps. All are kept; the newest counts."""
+
+    __tablename__ = "price_move_answers"
+    __table_args__ = (Index("ix_price_move_answers_instrument", "instrument_id", "day"),)
+
+    answer_id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    instrument_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("instruments.instrument_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    day: Mapped[date] = mapped_column(Date, nullable=False)
+    ratio: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    is_real: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    owner_user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("users.user_id", ondelete="RESTRICT"), nullable=False
+    )
+    answered_at_utc: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

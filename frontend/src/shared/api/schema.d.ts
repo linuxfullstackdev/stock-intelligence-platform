@@ -367,6 +367,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/market_data/corporate-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Corporate Action
+         * @description Record a split or bonus the provider did not list, with a link to its notice.
+         */
+        post: operations["market_data_record_corporate_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market_data/corporate-actions/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Check
+         * @description Say whether the provider already adjusted its prices for an ex-date.
+         */
+        post: operations["market_data_settle_corporate_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market_data/corporate-actions/price-breaks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Price Breaks
+         * @description List unexplained jumps in daily prices that wait for the owner.
+         */
+        get: operations["market_data_price_breaks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market_data/corporate-actions/price-breaks/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Move Answer
+         * @description Say whether a jump was a real price move, or take that answer back.
+         */
+        post: operations["market_data_answer_price_break"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market_data/corporate-actions/{action_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Withdrawal
+         * @description Take back a record made by the owner.
+         */
+        post: operations["market_data_withdraw_corporate_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/market_data/corporate-actions/{instrument_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Corporate Actions
+         * @description List one security's events and whether the provider's prices include them.
+         */
+        get: operations["market_data_corporate_actions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/market_data/data-quality/{source_id}": {
         parameters: {
             query?: never;
@@ -708,6 +828,32 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AdjustmentCheckContract
+         * @description Whether one feed's prices were already adjusted for an ex-date, and how that was decided.
+         */
+        AdjustmentCheckContract: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /**
+             * Ex Date
+             * Format: date
+             */
+            ex_date: string;
+            /** Formula Version */
+            formula_version: string;
+            /** Method */
+            method: string;
+            /** Price Factor */
+            price_factor: string | null;
+            /** Source Id */
+            source_id: string;
+            /** State */
+            state: string;
+        };
+        /**
          * AdminUserUpdateRequest
          * @description Admin-only role and activation management payload.
          */
@@ -725,10 +871,10 @@ export interface components {
         ApprovalStatus: "PENDING" | "APPROVED" | "REVOKED";
         /**
          * AuditEvent
-         * @description Account events kept in the security log.
+         * @description Account events kept in the security log, and the owner's decisions about price data.
          * @enum {string}
          */
-        AuditEvent: "SIGN_IN_SUCCEEDED" | "SIGN_IN_FAILED" | "SIGNED_OUT" | "REGISTERED" | "ROLES_CHANGED" | "ACCOUNT_ACTIVATED" | "ACCOUNT_DEACTIVATED";
+        AuditEvent: "SIGN_IN_SUCCEEDED" | "SIGN_IN_FAILED" | "SIGNED_OUT" | "REGISTERED" | "ROLES_CHANGED" | "ACCOUNT_ACTIVATED" | "ACCOUNT_DEACTIVATED" | "PRICE_ANSWER";
         /**
          * AuditEventContract
          * @description One log entry. `actor_user_id` is the administrator who made a change.
@@ -775,6 +921,72 @@ export interface components {
         AuthSessionResponse: {
             tokens: components["schemas"]["TokenPairResponse"];
             user: components["schemas"]["UserProfileResponse"];
+        };
+        /**
+         * CorporateActionContract
+         * @description One recorded event. `price_factor` is None when it does not change prices or is unusable.
+         */
+        CorporateActionContract: {
+            /**
+             * Action Id
+             * Format: uuid
+             */
+            action_id: string;
+            /** Dividend Per Share */
+            dividend_per_share: string | null;
+            /**
+             * Ex Date
+             * Format: date
+             */
+            ex_date: string;
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            kind: components["schemas"]["CorporateActionKind"];
+            /** Price Factor */
+            price_factor: string | null;
+            /** Ratio */
+            ratio: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Recorded By Owner */
+            recorded_by_owner: boolean;
+            /** Source Url */
+            source_url: string | null;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /**
+         * CorporateActionKind
+         * @description Only splits and bonuses change prices. The others are kept as records.
+         * @enum {string}
+         */
+        CorporateActionKind: "SPLIT" | "BONUS" | "DIVIDEND" | "RIGHTS" | "OTHER";
+        /**
+         * CorporateActionsContract
+         * @description Everything known about one security's events.
+         */
+        CorporateActionsContract: {
+            /** Actions */
+            actions: components["schemas"]["CorporateActionContract"][];
+            /** Checks */
+            checks: components["schemas"]["AdjustmentCheckContract"][];
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            /** Last Read At */
+            last_read_at: string | null;
+            /** Records From */
+            records_from: string | null;
         };
         /**
          * DataLayer
@@ -1191,11 +1403,124 @@ export interface components {
             valid_to: string | null;
         };
         /**
+         * OwnerActionRequest
+         * @description A split or bonus the provider did not list. The ratio is written as in its notices.
+         *
+         *     Split: new face value to old face value. Bonus: new shares to shares held.
+         */
+        OwnerActionRequest: {
+            /**
+             * Ex Date
+             * Format: date
+             */
+            ex_date: string;
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "SPLIT" | "BONUS";
+            /** Ratio */
+            ratio: string;
+            /** Reason */
+            reason: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /**
+         * OwnerCheckRequest
+         * @description The owner settles an event that the tests could not.
+         */
+        OwnerCheckRequest: {
+            /** Already Adjusted */
+            already_adjusted: boolean;
+            /**
+             * Ex Date
+             * Format: date
+             */
+            ex_date: string;
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            /** Reason */
+            reason: string;
+            /** Source Url */
+            source_url: string;
+        };
+        /**
+         * OwnerMoveRequest
+         * @description The owner says whether a jump was a real price move. False takes an earlier answer back.
+         */
+        OwnerMoveRequest: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            /** Is Real */
+            is_real: boolean;
+            /** Reason */
+            reason: string;
+        };
+        /**
          * PermittedUse
          * @description Vendor licensing constraints tracked in source_registry (ADR-004).
          * @enum {string}
          */
         PermittedUse: "PERSONAL_ONLY" | "COMMERCIAL" | "SYNTHETIC_DEV" | "UNCONFIRMED";
+        /**
+         * PriceBreakContract
+         * @description An unexplained jump in daily prices. `ratio` is the open over the previous close.
+         */
+        PriceBreakContract: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Found At
+             * Format: date-time
+             */
+            found_at: string;
+            /**
+             * Instrument Id
+             * Format: uuid
+             */
+            instrument_id: string;
+            /**
+             * Previous Day
+             * Format: date
+             */
+            previous_day: string;
+            /** Ratio */
+            ratio: string;
+        };
+        /**
+         * PriceBreakPage
+         * @description Bounded page of open jumps, newest day first.
+         */
+        PriceBreakPage: {
+            /** Items */
+            items: components["schemas"]["PriceBreakContract"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /**
          * ProfileUpdateRequest
          * @description Self-service profile preferences update (cannot alter roles or active status).
@@ -2049,6 +2374,195 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DomainStatusResponse"];
+                };
+            };
+        };
+    };
+    market_data_record_corporate_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorporateActionContract"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_settle_corporate_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_price_breaks: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceBreakPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_answer_price_break: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerMoveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_withdraw_corporate_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorporateActionContract"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_data_corporate_actions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instrument_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorporateActionsContract"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
